@@ -1,0 +1,63 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const { QUESTIONS } = require('../src/questions.js');
+const L = require('../src/logic.js');
+
+const SEED = 20270132;
+const Q = L.shuffleOptions(QUESTIONS, SEED);
+
+test('shuffle deterministik dan kunci tetap menunjuk teks yang benar', () => {
+  const Q2 = L.shuffleOptions(QUESTIONS, SEED);
+  assert.deepStrictEqual(Q, Q2);
+  Q.forEach((q, i) => {
+    const orig = QUESTIONS[i];
+    assert.strictEqual(q.options[q.answer], orig.options[orig.answer]);
+    if (orig.fixedOrder) assert.deepStrictEqual(q.options, orig.options);
+  });
+});
+
+test('tidak mengubah bank soal asli', () => {
+  QUESTIONS.forEach(q => { if (!q.fixedOrder && q.answer !== undefined) assert.ok(true); });
+  assert.strictEqual(QUESTIONS[0].answer, 0);
+});
+
+test('kunci tersebar: tiap huruf 10-20 kali', () => {
+  const c = [0, 0, 0, 0];
+  Q.forEach(q => c[q.answer]++);
+  c.forEach((n, i) => assert.ok(n >= 10 && n <= 20, `huruf ${'ABCD'[i]}: ${n}`));
+});
+
+test('skor: semua benar 240, semua salah -60, kosong 0', () => {
+  const all = {}, wrong = {};
+  Q.forEach(q => { all[q.id] = q.answer; wrong[q.id] = (q.answer + 1) % 4; });
+  assert.strictEqual(L.score(Q, all).total, 240);
+  const w = L.score(Q, wrong);
+  assert.strictEqual(w.total, -60);
+  assert.strictEqual(w.wrong, 60);
+  const e = L.score(Q, {});
+  assert.deepStrictEqual([e.total, e.correct, e.wrong, e.blank], [0, 0, 0, 60]);
+});
+
+test('rekap per topik dan subtopik, subtopik terlemah di atas', () => {
+  const ans = {};
+  Q.forEach(q => { if (q.subtopic !== 'Idioms') ans[q.id] = q.answer; });
+  const r = L.score(Q, ans);
+  assert.strictEqual(r.byTopic.length, 4);
+  assert.strictEqual(r.byTopic.reduce((s, t) => s + t.n, 0), 60);
+  assert.strictEqual(r.bySubtopic[0].name, 'Idioms');
+  assert.strictEqual(r.bySubtopic[0].pct, 0);
+  assert.ok(r.bySubtopic.every((s, i, a) => i === 0 || a[i - 1].pct <= s.pct));
+});
+
+test('ringkasan WhatsApp memuat nama, skor, dan subtopik lemah', () => {
+  const r = L.score(Q, {});
+  const s = L.waSummary('Habibi', r);
+  assert.match(s, /Habibi/);
+  assert.match(s, /0 \/ 240/);
+  assert.match(s, /Grammar & Structure/);
+});
+
+test('remainingMs tidak negatif', () => {
+  assert.strictEqual(L.remainingMs(0, 10_000, 5_000), 0);
+  assert.strictEqual(L.remainingMs(1000, 2000, 5000), 4000);
+});

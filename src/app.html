@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tes Diagnostik Bahasa Inggris · OSP 2027</title>
+<meta name="theme-color" content="#14353a">
+<style>
+  :root{
+    --ink:#1b2426; --muted:#5d6b6e; --line:#dfe5e3; --paper:#f7f5f0; --card:#fff;
+    --accent:#14353a; --accent-2:#2f6f68; --ok:#1f7a4a; --ok-bg:#e6f4ec; --bad:#b3261e; --bad-bg:#fbe9e7;
+    --blank:#8a6d1d; --blank-bg:#fbf3dc; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:720px;margin:0 auto;padding:20px 16px 120px}
+  h1{font-size:1.55rem;line-height:1.25;margin:.2em 0 .3em;letter-spacing:-.01em}
+  h2{font-size:1.1rem;margin:2rem 0 .6rem;color:var(--accent)}
+  .eyebrow{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-2);font-weight:700}
+  .muted{color:var(--muted)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .hidden{display:none!important}
+  button{font:inherit;cursor:pointer}
+  .btn{display:inline-block;border:0;border-radius:12px;padding:13px 20px;font-weight:650;background:var(--accent);color:#fff;width:100%}
+  .btn.secondary{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
+  .btn.wa{background:#1f8f4e}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  input[type=text]{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+  input[type=text]:focus{outline:2px solid var(--accent-2);border-color:transparent}
+  ul.rules{padding-left:1.1em;margin:.6em 0 1.2em}
+  ul.rules li{margin:.25em 0}
+  .stack>*+*{margin-top:12px}
+
+  /* exam header */
+  .bar{position:sticky;top:0;z-index:5;background:var(--accent);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px}
+  .bar .timer{font-variant-numeric:tabular-nums;font-weight:750;font-size:1.15rem}
+  .bar .timer.low{color:#ffd166}
+  .bar .prog{font-size:.85rem;opacity:.9}
+  .bar button{margin-left:auto;background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:.9rem}
+  .grid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;padding:12px 16px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:48px;z-index:4}
+  .grid a{display:flex;align-items:center;justify-content:center;height:32px;border-radius:8px;border:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:.82rem;font-variant-numeric:tabular-nums}
+  .grid a.done{background:var(--accent-2);border-color:var(--accent-2);color:#fff}
+
+  /* question */
+  .q{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:12px 0;scroll-margin-top:110px}
+  .q .num{font-weight:750;color:var(--accent-2);margin-right:.35em}
+  .q .prompt{white-space:pre-line}
+  .q .tag{font-size:.75rem;color:var(--muted);margin-top:2px}
+  .opts{display:grid;gap:8px;margin-top:12px}
+  .opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink)}
+  .opt .L{flex:0 0 26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem}
+  .opt.sel{border-color:var(--accent);background:#eef4f3}
+  .opt.sel .L{background:var(--accent);border-color:var(--accent);color:#fff}
+  .opt-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+  .opt-row .opt{justify-content:center}
+  .clear{background:none;border:0;color:var(--muted);font-size:.82rem;padding:6px 0 0;text-decoration:underline}
+  .seg{display:inline-block;text-align:center;line-height:1.1;margin:0 1px;vertical-align:top}
+  .seg u{text-decoration-thickness:2px;text-underline-offset:3px}
+  .seg b{display:block;font-size:.68rem;color:var(--accent-2);margin-top:2px}
+  .er-line{line-height:2.3}
+  .passage{background:#fffdf7;border:1px solid #e8e1cf;border-left:4px solid #c9a94a;border-radius:var(--radius);padding:16px;margin:18px 0 6px;font-family:Georgia,"Times New Roman",serif;white-space:pre-line}
+  .passage .pt{font-family:system-ui,sans-serif;font-weight:750;color:#7a5d12;font-size:.85rem;margin-bottom:.4em}
+  .submit-zone{margin-top:28px}
+
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(10,20,22,.5);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:16px}
+  .modal .card{max-width:480px;width:100%}
+  @media(min-width:600px){.modal{align-items:center}}
+  .row{display:flex;gap:10px}
+  .row .btn{flex:1}
+
+  /* result */
+  .score{display:flex;align-items:baseline;gap:8px}
+  .score .big{font-size:3rem;font-weight:800;color:var(--accent);line-height:1}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .chip{padding:5px 10px;border-radius:999px;font-size:.85rem;font-weight:650}
+  .chip.ok{background:var(--ok-bg);color:var(--ok)} .chip.bad{background:var(--bad-bg);color:var(--bad)} .chip.blank{background:var(--blank-bg);color:var(--blank)}
+  .tbar{margin:12px 0}
+  .tbar .lbl{display:flex;justify-content:space-between;font-size:.9rem;gap:8px}
+  .tbar .track{height:10px;background:#eceae4;border-radius:6px;overflow:hidden;margin-top:4px}
+  .tbar .fill{height:100%;border-radius:6px}
+  table{width:100%;border-collapse:collapse;font-size:.9rem}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+  th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .lvl{font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .lvl.l1{background:var(--bad-bg);color:var(--bad)} .lvl.l2{background:var(--blank-bg);color:var(--blank)} .lvl.l3{background:var(--ok-bg);color:var(--ok)}
+  .filters{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+  .filters button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:.88rem}
+  .filters button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .rv .opt{cursor:default}
+  .rv .opt.right{border-color:var(--ok);background:var(--ok-bg)}
+  .rv .opt.right .L{background:var(--ok);border-color:var(--ok);color:#fff}
+  .rv .opt.picked-wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .rv .opt.picked-wrong .L{background:var(--bad);border-color:var(--bad);color:#fff}
+  .badge{float:right;font-size:.75rem;font-weight:750;padding:3px 10px;border-radius:999px}
+  .badge.correct{background:var(--ok-bg);color:var(--ok)} .badge.wrong{background:var(--bad-bg);color:var(--bad)} .badge.blank{background:var(--blank-bg);color:var(--blank)}
+  .expl{margin-top:12px;padding:10px 12px;background:#f3f6f5;border-radius:10px;font-size:.93rem}
+  .expl b{color:var(--accent)}
+  details.ptx summary{cursor:pointer;color:#7a5d12;font-size:.85rem;margin-top:8px}
+  @media print{.bar,.grid,.btn,.filters{display:none!important}.q{break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<!-- START -->
+<section id="start" class="wrap">
+  <div class="eyebrow">Persiapan OSP 2027 · Bahasa Inggris SMP</div>
+  <h1>Tes Diagnostik Bahasa Inggris</h1>
+  <p class="muted">Tes ini untuk melihat bagian mana yang sudah kuat dan mana yang masih perlu dilatih. Kerjakan sendiri tanpa kamus atau bantuan, supaya hasilnya jujur.</p>
+  <div class="card stack">
+    <label for="name"><b>Nama</b></label>
+    <input id="name" type="text" autocomplete="name" placeholder="Tulis namamu">
+    <ul class="rules">
+      <li><b>60 soal</b>, waktu <b>60 menit</b>. Waktu habis = jawaban dikumpulkan otomatis.</li>
+      <li>Skor seperti lomba: <b>benar +4</b>, <b>salah −1</b>, <b>kosong 0</b>.</li>
+      <li>Kalau benar-benar tidak tahu, boleh dikosongkan. Tekan lagi pilihan yang sudah dipilih untuk membatalkannya.</li>
+      <li>Jawaban tersimpan otomatis. Kalau halaman tertutup, buka lagi link ini untuk melanjutkan.</li>
+    </ul>
+    <button id="btnStart" class="btn" disabled>Mulai tes</button>
+    <button id="btnResume" class="btn secondary hidden">Lanjutkan tes</button>
+  </div>
+</section>
+
+<!-- EXAM -->
+<section id="exam" class="hidden">
+  <div class="bar">
+    <span class="timer" id="timer">60:00</span>
+    <span class="prog" id="prog">0/60 dijawab</span>
+    <button id="btnGrid" aria-expanded="false">Nomor ▾</button>
+  </div>
+  <nav class="grid hidden" id="grid" aria-label="Lompat ke nomor"></nav>
+  <div class="wrap" id="paper"></div>
+</section>
+
+<!-- RESULT -->
+<section id="result" class="wrap hidden"></section>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="card stack">
+    <div id="modalText"></div>
+    <div class="row">
+      <button class="btn secondary" id="modalNo">Kembali</button>
+      <button class="btn" id="modalYes">Ya</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/*__QUESTIONS__*/
+</script>
+<script>
+/*__LOGIC__*/
+</script>
+<script>
+(function(){
+  const { QUESTIONS: RAWQ, PASSAGES, TOPICS } = window.QBANK;
+  const L = window.QLOGIC;
+  const SEED = 20270132;
+  const DURATION = 60 * 60 * 1000;
+  const KEY = 'tesDiagnostikBI.v1';
+  const Q = L.shuffleOptions(RAWQ, SEED);
+  const LET = ['A','B','C','D'];
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  // ---------- storage (aman jika localStorage tidak tersedia) ----------
+  let mem = null;
+  function load(){ try { const v = localStorage.getItem(KEY); return v ? JSON.parse(v) : mem; } catch(e){ return mem; } }
+  function save(s){ mem = s; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch(e){} }
+  function wipe(){ mem = null; try { localStorage.removeItem(KEY); } catch(e){} }
+
+  let state = load();
+
+  // ---------- render prompt ----------
+  function renderPrompt(q){
+    if (q.fixedOrder) {
+      const html = esc(q.prompt).replace(/\[([ABCD])\]([\s\S]*?)\[\/\1\]/g,
+        (m, l, t) => `<span class="seg"><u>${t}</u><b>${l}</b></span>`);
+      return `<div class="er-line">${html}</div><div class="tag">Pilih bagian yang SALAH.</div>`;
+    }
+    return `<div class="prompt">${esc(q.prompt)}</div>`;
+  }
+
+  function sectionTitle(topic){
+    const qs = Q.filter(q => q.topic === topic);
+    return `${topic} <span class="muted" style="font-weight:400">· soal ${qs[0].id}–${qs[qs.length-1].id}</span>`;
+  }
+  function passageRange(key){
+    const qs = Q.filter(q => q.passage === key);
+    return `${PASSAGES[key].title} — untuk soal ${qs[0].id}–${qs[qs.length-1].id}`;
+  }
+
+  // ---------- EXAM ----------
+  function buildExam(){
+    let html = '', lastTopic = null, lastPassage = null;
+    for (const q of Q) {
+      if (q.topic !== lastTopic) { html += `<h2>${sectionTitle(q.topic)}</h2>`; lastTopic = q.topic; }
+      if (q.passage && q.passage !== lastPassage) {
+        html += `<div class="passage"><div class="pt">${esc(passageRange(q.passage))}</div>${esc(PASSAGES[q.passage].text)}</div>`;
+        lastPassage = q.passage;
+      }
+      const row = q.fixedOrder;
+      html += `<article class="q" id="q${q.id}"><div><span class="num">${q.id}.</span></div>${renderPrompt(q)}
+        <div class="${row ? 'opt-row' : 'opts'}">` +
+        q.options.map((o, i) => `<button type="button" class="opt" data-q="${q.id}" data-i="${i}"><span class="L">${LET[i]}</span>${row ? '' : `<span>${esc(o)}</span>`}</button>`).join('') +
+        `</div></article>`;
+    }
+    html += `<div class="submit-zone card stack"><div><b>Sudah selesai?</b> <span class="muted">Cek dulu nomor yang masih kosong lewat tombol "Nomor".</span></div><button class="btn" id="btnSubmit">Kumpulkan jawaban</button></div>`;
+    $('#paper').innerHTML = html;
+    $('#grid').innerHTML = Q.map(q => `<a href="#q${q.id}" data-g="${q.id}">${q.id}</a>`).join('');
+    $('#paper').addEventListener('click', e => {
+      const b = e.target.closest('.opt'); if (!b) return;
+      const id = +b.dataset.q, i = +b.dataset.i;
+      if (state.answers[id] === i) delete state.answers[id]; else state.answers[id] = i;
+      save(state); paintAnswers();
+    });
+    $('#btnSubmit').addEventListener('click', confirmSubmit);
+    $('#grid').addEventListener('click', e => { if (e.target.closest('a')) toggleGrid(false); });
+  }
+
+  function paintAnswers(){
+    document.querySelectorAll('#paper .opt').forEach(b => {
+      b.classList.toggle('sel', state.answers[+b.dataset.q] === +b.dataset.i);
+    });
+    document.querySelectorAll('#grid a').forEach(a => a.classList.toggle('done', state.answers[+a.dataset.g] !== undefined));
+    $('#prog').textContent = `${Object.keys(state.answers).length}/${Q.length} dijawab`;
+  }
+
+  function toggleGrid(force){
+    const g = $('#grid'); const show = force ?? g.classList.contains('hidden');
+    g.classList.toggle('hidden', !show); $('#btnGrid').setAttribute('aria-expanded', show);
+    $('#btnGrid').textContent = show ? 'Nomor ▴' : 'Nomor ▾';
+  }
+
+  let timerId = null;
+  function tick(){
+    const ms = L.remainingMs(state.startedAt, Date.now(), DURATION);
+    const m = Math.floor(ms / 60000), s = Math.floor(ms / 1000) % 60;
+    const t = $('#timer'); t.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    t.classList.toggle('low', ms < 5 * 60000);
+    if (ms <= 0) submit(true);
+  }
+
+  function startExam(){
+    show('exam'); buildExam(); paintAnswers();
+    tick(); timerId = setInterval(tick, 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && state && !state.submittedAt) tick(); });
+  }
+
+  function ask(html, yesLabel){
+    return new Promise(res => {
+      $('#modalText').innerHTML = html; $('#modalYes').textContent = yesLabel || 'Ya';
+      $('#modal').classList.remove('hidden');
+      const done = v => { $('#modal').classList.add('hidden'); $('#modalYes').onclick = $('#modalNo').onclick = null; res(v); };
+      $('#modalYes').onclick = () => done(true); $('#modalNo').onclick = () => done(false);
+    });
+  }
+
+  async function confirmSubmit(){
+    const blank = Q.length - Object.keys(state.answers).length;
+    const msg = blank > 0
+      ? `<b>Masih ada ${blank} soal kosong.</b><br><span class="muted">Ingat, soal kosong bernilai 0 dan salah bernilai −1. Yakin mau dikumpulkan sekarang?</span>`
+      : `<b>Semua soal sudah dijawab.</b><br><span class="muted">Setelah dikumpulkan, jawaban tidak bisa diubah.</span>`;
+    if (await ask(msg, 'Kumpulkan')) submit(false);
+  }
+
+  function submit(auto){
+    if (state.submittedAt) return;
+    clearInterval(timerId);
+    state.submittedAt = Date.now(); state.auto = !!auto; save(state);
+    renderResult(); window.scrollTo(0, 0);
+  }
+
+  // ---------- RESULT ----------
+  function level(p){ return p >= 80 ? ['l3','Kuat'] : p >= 50 ? ['l2','Cukup'] : ['l1','Perlu latihan']; }
+  function barColor(p){ return p >= 80 ? 'var(--ok)' : p >= 50 ? '#c9a94a' : 'var(--bad)'; }
+
+  function renderResult(){
+    show('result');
+    const r = L.score(Q, state.answers);
+    const used = Math.round(((state.submittedAt - state.startedAt) / 60000));
+    const weak = r.bySubtopic.filter(s => s.pct < 50);
+    let html = `
+      <div class="eyebrow">Hasil Tes Diagnostik</div>
+      <h1>${esc(state.name)}</h1>
+      <div class="card">
+        <div class="score"><span class="big">${r.total}</span><span class="muted">/ ${r.max} poin</span></div>
+        <div class="chips">
+          <span class="chip ok">Benar ${r.correct}</span><span class="chip bad">Salah ${r.wrong}</span><span class="chip blank">Kosong ${r.blank}</span>
+        </div>
+        <p class="muted" style="margin:.8em 0 0;font-size:.9rem">${state.auto ? 'Waktu habis, jawaban dikumpulkan otomatis.' : `Selesai dalam ±${Math.min(used,60)} menit.`}</p>
+      </div>
+
+      <h2>Per topik (sesuai kisi-kisi lomba)</h2>
+      <div class="card">` +
+      r.byTopic.map(t => `<div class="tbar"><div class="lbl"><span>${esc(t.topic)}</span><span class="muted">${t.correct}/${t.n} · ${t.pct}%</span></div>
+        <div class="track"><div class="fill" style="width:${t.pct}%;background:${barColor(t.pct)}"></div></div></div>`).join('') +
+      `</div>
+
+      <h2>Rincian per materi</h2>
+      <p class="muted" style="margin-top:0">Diurutkan dari yang paling lemah. Materi di bagian atas adalah prioritas latihan.${weak.length ? ` Ada <b>${weak.length}</b> materi di bawah 50%.` : ''}</p>
+      <div class="card" style="padding:4px 12px"><table>
+        <thead><tr><th>Materi</th><th style="text-align:right">Benar</th><th>Status</th></tr></thead><tbody>` +
+      r.bySubtopic.map(s => { const [c, t] = level(s.pct); return `<tr><td>${esc(s.name)}</td><td class="n">${s.correct}/${s.n}</td><td><span class="lvl ${c}">${t}</span></td></tr>`; }).join('') +
+      `</tbody></table></div>
+
+      <div class="stack" style="margin-top:18px">
+        <button class="btn wa" id="btnWa">Kirim hasil ke WhatsApp</button>
+      </div>
+
+      <h2>Pembahasan & kunci jawaban</h2>
+      <div class="filters" id="filters">
+        <button data-f="all" class="on">Semua (${Q.length})</button>
+        <button data-f="wrong">Salah (${r.wrong})</button>
+        <button data-f="blank">Kosong (${r.blank})</button>
+        <button data-f="correct">Benar (${r.correct})</button>
+      </div>
+      <div id="review"></div>
+      <div class="stack" style="margin-top:28px">
+        <button class="btn secondary" id="btnReset">Hapus hasil & mulai ulang</button>
+      </div>`;
+    $('#result').innerHTML = html;
+    renderReview('all');
+    $('#filters').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      document.querySelectorAll('#filters button').forEach(x => x.classList.toggle('on', x === b));
+      renderReview(b.dataset.f);
+    });
+    $('#btnWa').addEventListener('click', () => {
+      window.open('https://wa.me/?text=' + encodeURIComponent(L.waSummary(state.name, r)), '_blank');
+    });
+    $('#btnReset').addEventListener('click', async () => {
+      if (await ask('<b>Hapus hasil tes ini?</b><br><span class="muted">Skor dan jawaban akan hilang dari HP ini. Kirim ke WhatsApp dulu kalau ingin disimpan.</span>', 'Hapus')) {
+        wipe(); location.reload();
+      }
+    });
+  }
+
+  function renderReview(filter){
+    const labels = { correct: 'Benar', wrong: 'Salah', blank: 'Kosong' };
+    let html = '', lastPassage = null;
+    for (const q of Q) {
+      const st = L.statusOf(q, state.answers);
+      if (filter !== 'all' && st !== filter) continue;
+      const picked = state.answers[q.id];
+      let ptx = '';
+      if (q.passage && (filter !== 'all' || q.passage !== lastPassage)) {
+        ptx = `<details class="ptx"><summary>Lihat ${esc(PASSAGES[q.passage].title)}</summary><div class="passage">${esc(PASSAGES[q.passage].text)}</div></details>`;
+      }
+      if (q.passage) lastPassage = q.passage;
+      const row = q.fixedOrder;
+      html += `<article class="q rv"><span class="badge ${st}">${labels[st]}</span>
+        <div><span class="num">${q.id}.</span><span class="tag" style="display:inline">${esc(q.subtopic)}</span></div>
+        ${renderPrompt(q)}${ptx}
+        <div class="${row ? 'opt-row' : 'opts'}">` +
+        q.options.map((o, i) => {
+          const cls = i === q.answer ? 'right' : (i === picked ? 'picked-wrong' : '');
+          return `<div class="opt ${cls}"><span class="L">${LET[i]}</span>${row ? '' : `<span>${esc(o)}</span>`}</div>`;
+        }).join('') +
+        `</div>
+        <div class="expl"><b>Kunci: ${LET[q.answer]}.</b> ${picked !== undefined && picked !== q.answer ? `Jawaban ${esc(state.name)}: ${LET[picked]}. ` : ''}${esc(q.explanation)}</div>
+      </article>`;
+    }
+    $('#review').innerHTML = html || '<p class="muted">Tidak ada soal di kategori ini.</p>';
+  }
+
+  // ---------- routing ----------
+  function show(id){ ['start','exam','result'].forEach(s => $('#'+s).classList.toggle('hidden', s !== id)); }
+
+  const nameEl = $('#name');
+  nameEl.addEventListener('input', () => { $('#btnStart').disabled = nameEl.value.trim().length < 2; });
+  $('#btnStart').addEventListener('click', () => {
+    state = { name: nameEl.value.trim(), startedAt: Date.now(), answers: {}, submittedAt: null };
+    save(state); startExam(); window.scrollTo(0, 0);
+  });
+  $('#btnResume').addEventListener('click', () => { startExam(); });
+  $('#btnGrid').addEventListener('click', () => toggleGrid());
+
+  if (state && state.submittedAt) renderResult();
+  else if (state && state.startedAt) {
+    if (L.remainingMs(state.startedAt, Date.now(), DURATION) <= 0) { state.submittedAt = state.startedAt + DURATION; state.auto = true; save(state); renderResult(); }
+    else { nameEl.value = state.name; $('#btnStart').classList.add('hidden'); $('#btnResume').classList.remove('hidden'); nameEl.disabled = true; }
+  }
+})();
+</script>
+</body>
+</html>
