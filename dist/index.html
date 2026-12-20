@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#14353a">
 <style>
   :root{
-    --ink:#1b2426; --muted:#5d6b6e; --line:#dfe5e3; --paper:#f7f5f0; --card:#fff;
+    --ink:#1b2426; --muted:#5d6b6e; --line:#dfe5e3; --paper:#eef3f2; --card:#fff;
     --accent:#14353a; --accent-2:#2f6f68; --ok:#1f7a4a; --ok-bg:#e6f4ec; --bad:#b3261e; --bad-bg:#fbe9e7;
     --blank:#8a6d1d; --blank-bg:#fbf3dc; --radius:14px;
   }
@@ -77,7 +77,7 @@
   .chip.ok{background:var(--ok-bg);color:var(--ok)} .chip.bad{background:var(--bad-bg);color:var(--bad)} .chip.blank{background:var(--blank-bg);color:var(--blank)}
   .tbar{margin:12px 0}
   .tbar .lbl{display:flex;justify-content:space-between;font-size:.9rem;gap:8px}
-  .tbar .track{height:10px;background:#eceae4;border-radius:6px;overflow:hidden;margin-top:4px}
+  .tbar .track{height:10px;background:#dde6e4;border-radius:6px;overflow:hidden;margin-top:4px}
   .tbar .fill{height:100%;border-radius:6px}
   table{width:100%;border-collapse:collapse;font-size:.9rem}
   th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
@@ -98,7 +98,23 @@
   .expl{margin-top:12px;padding:10px 12px;background:#f3f6f5;border-radius:10px;font-size:.93rem}
   .expl b{color:var(--accent)}
   details.ptx summary{cursor:pointer;color:#7a5d12;font-size:.85rem;margin-top:8px}
-  @media print{.bar,.grid,.btn,.filters{display:none!important}.q{break-inside:avoid}}
+  .test-card{margin-top:14px}
+  .tc-title{font-weight:750;font-size:1.05rem}
+  .back{background:none;border:0;color:var(--accent-2);font-weight:650;padding:0 0 12px}
+  .actions{display:grid;gap:10px;margin-top:18px}
+  .print-only{display:none}
+  @media print{
+    @page{margin:14mm}
+    html,body{background:#fff;font-size:12px}
+    .no-print,.bar,.grid,#start,#exam,.modal{display:none!important}
+    .print-only{display:block}
+    .wrap{padding:0;max-width:none}
+    .card,.q{border-color:#ccc;box-shadow:none}
+    .q,.tbar,tr{break-inside:avoid}
+    h2{break-after:avoid}
+    details.ptx{display:none}
+    .chip,.lvl,.badge,.fill,.opt.right,.opt.picked-wrong,.opt .L{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
 </style>
 </head>
 <body>
@@ -107,19 +123,12 @@
 <section id="start" class="wrap">
   <div class="eyebrow">Persiapan OSP 2027 · Bahasa Inggris SMP</div>
   <h1>Tes Diagnostik Bahasa Inggris</h1>
-  <p class="muted">Tes ini untuk melihat bagian mana yang sudah kuat dan mana yang masih perlu dilatih. Kerjakan sendiri tanpa kamus atau bantuan, supaya hasilnya jujur.</p>
+  <p class="muted">Kerjakan sendiri tanpa kamus, penerjemah, atau bantuan orang lain, supaya hasilnya jujur. Skor seperti lomba: <b>benar +4</b>, <b>salah −1</b>, <b>kosong 0</b>. Tekan lagi pilihan yang sudah dipilih untuk mengosongkannya. Jawaban tersimpan otomatis; kalau halaman tertutup, buka lagi link ini untuk melanjutkan.</p>
   <div class="card stack">
     <label for="name"><b>Nama</b></label>
     <input id="name" type="text" autocomplete="name" placeholder="Tulis namamu">
-    <ul class="rules">
-      <li><b>60 soal</b>, waktu <b>60 menit</b>. Waktu habis = jawaban dikumpulkan otomatis.</li>
-      <li>Skor seperti lomba: <b>benar +4</b>, <b>salah −1</b>, <b>kosong 0</b>.</li>
-      <li>Kalau benar-benar tidak tahu, boleh dikosongkan. Tekan lagi pilihan yang sudah dipilih untuk membatalkannya.</li>
-      <li>Jawaban tersimpan otomatis. Kalau halaman tertutup, buka lagi link ini untuk melanjutkan.</li>
-    </ul>
-    <button id="btnStart" class="btn" disabled>Mulai tes</button>
-    <button id="btnResume" class="btn secondary hidden">Lanjutkan tes</button>
   </div>
+  <div id="testList"></div>
 </section>
 
 <!-- EXAM -->
@@ -446,6 +455,277 @@ if (typeof window !== 'undefined') window.QBANK = api;
 
 </script>
 <script>
+// Bank soal TES 2 — level lanjutan (setara TOEFL ITP / soal olimpiade SMP tingkat atas).
+// answer = indeks opsi yang benar (0=A ... 3=D) sebelum diacak.
+
+(function () {
+const TOPICS = {
+  GRAMMAR: 'Grammar & Structure',
+  ERROR: 'Error Recognition & Syntax',
+  VOCAB: 'Vocabulary & Idiomatic Expressions',
+  READING: 'Reading & Analytical Comprehension',
+};
+
+const PASSAGES = {
+  mangrove: {
+    title: 'Text 1',
+    text:
+`Mangrove forests grow along tropical coastlines where land meets the sea. Unlike most trees, mangroves can survive in salty water that would kill ordinary plants. Some species filter salt through their roots, while others store it in old leaves that later fall off. Their roots are also unusual: many of them grow above the ground, allowing the trees to breathe when the soil is flooded at high tide.
+
+These forests are far more valuable than they appear. Their thick roots slow down waves and hold the soil in place, protecting coastal villages from storms and erosion. In addition, the calm water between the roots serves as a nursery for young fish, crabs, and shrimp, many of which are later caught by local fishermen. Mangroves also store large amounts of carbon, which helps reduce the effects of climate change.
+
+Despite these benefits, mangrove forests have been disappearing at an alarming rate. Over the past few decades, large areas have been cleared to make room for shrimp farms, plantations, and new buildings. Indonesia, which has the largest area of mangroves in the world, has lost a significant portion of its forests. Fortunately, many communities, including some in Riau, have begun replanting mangroves. Although it takes years for young trees to grow, these efforts show that people are beginning to understand that protecting mangroves means protecting themselves.`,
+  },
+  sleep: {
+    title: 'Text 2',
+    text:
+`Many teenagers find it hard to fall asleep before midnight and even harder to wake up for school in the morning. Parents often think this is simply a sign of laziness, but scientists have found a different explanation.
+
+During the teenage years, the body's internal clock shifts. The brain begins to release melatonin, the hormone that makes us feel sleepy, about two hours later than it did in childhood. As a result, a teenager who goes to bed at nine o'clock may lie awake for a long time. Meanwhile, experts recommend that teenagers get between eight and ten hours of sleep each night, yet many get far less.
+
+The lack of sleep can affect more than just mood. Studies show that students who do not sleep enough have more difficulty concentrating and remembering what they have learned. For this reason, some schools in other countries have decided to start classes later in the morning, and several have reported better attendance and grades.
+
+There are also simple habits that can help. Avoiding phone and computer screens for an hour before bed, going to sleep at the same time every night, and getting sunlight in the morning can all make it easier for the body to rest.`,
+  },
+};
+
+const G = TOPICS.GRAMMAR, E = TOPICS.ERROR, V = TOPICS.VOCAB, R = TOPICS.READING;
+const ABCD = ['A', 'B', 'C', 'D'];
+const er = (prompt, answer, subtopic, explanation) =>
+  ({ topic: E, subtopic, prompt, options: ABCD.slice(), answer, explanation, fixedOrder: true });
+
+const RAW = [
+  // ===== GRAMMAR & STRUCTURE (20) =====
+  { topic: G, subtopic: 'Inversion',
+    prompt: 'Not until the end of the 19th century ___ become a popular means of transportation.',
+    options: ['did bicycles', 'bicycles did', 'bicycles had', 'have bicycles'], answer: 0,
+    explanation: 'Kalimat yang diawali kata negatif seperti "Not until ..., Never, Rarely, Seldom" memakai INVERSI seperti kalimat tanya: did + subjek + V1 → "did bicycles become".' },
+  { topic: G, subtopic: 'Participial phrases',
+    prompt: '___, the Komodo dragon can detect its prey from several kilometres away.',
+    options: ['Having a strong sense of smell', 'It has a strong sense of smell', 'Because a strong sense of smell', 'A strong sense of smell has'], answer: 0,
+    explanation: 'Sebelum koma dibutuhkan frasa keterangan, bukan kalimat lengkap. "Having ..." = participial phrase (karena memiliki ...). "It has ..." membuat dua kalimat tersambung koma (salah); "Because" harus diikuti subjek + kata kerja.' },
+  { topic: G, subtopic: 'Noun clauses',
+    prompt: 'Scientists still do not know exactly ___.',
+    options: ['how the first stars formed', 'how did the first stars form', 'the first stars how formed', 'how formed the first stars'], answer: 0,
+    explanation: 'Pertanyaan yang menjadi bagian kalimat (noun clause) memakai susunan kalimat BERITA: kata tanya + subjek + kata kerja, tanpa "did".' },
+  { topic: G, subtopic: 'Noun clauses',
+    prompt: 'Could you tell me where ___?',
+    options: ['the nearest library is', 'is the nearest library', 'does the nearest library', 'the nearest library'], answer: 0,
+    explanation: 'Pertanyaan tidak langsung (indirect question): "where + subjek + to be" → "where the nearest library is". Bandingkan pertanyaan langsung: "Where is the nearest library?"' },
+  { topic: G, subtopic: 'Degrees of comparison',
+    prompt: 'The more you practise, ___ you will become.',
+    options: ['the more confident', 'more confident', 'the most confident', 'most confident'], answer: 0,
+    explanation: 'Pola "semakin ..., semakin ...": The + comparative ..., the + comparative ... Kedua bagian harus memakai "the".' },
+  { topic: G, subtopic: 'Tenses & time expressions',
+    prompt: 'By the time the ambulance arrived, the injured man ___ to the hospital by his neighbours.',
+    options: ['had already been taken', 'has already been taken', 'was already taking', 'had already taken'], answer: 0,
+    explanation: 'Kejadian yang selesai SEBELUM kejadian lampau lain ("arrived") → past perfect. Pria itu DIBAWA (pasif) → had been + V3.' },
+  { topic: G, subtopic: 'Causatives',
+    prompt: 'Mrs. Lina had her students ___ an essay about their hometown.',
+    options: ['write', 'to write', 'wrote', 'written'], answer: 0,
+    explanation: 'Causative aktif: have + orang + V1 (menyuruh seseorang melakukan sesuatu). "had her students write".' },
+  { topic: G, subtopic: 'Causatives',
+    prompt: 'I need to get my laptop ___ before the competition.',
+    options: ['repaired', 'repair', 'to repair', 'repairing'], answer: 0,
+    explanation: 'Causative pasif: get/have + benda + V3 (meminta orang lain mengerjakannya). Laptopnya DIPERBAIKI → "get my laptop repaired".' },
+  { topic: G, subtopic: 'Conditionals, wish & subjunctive',
+    prompt: 'I wish I ___ more time to prepare for the test last week.',
+    options: ['had had', 'have', 'had', 'would have'], answer: 0,
+    explanation: 'Penyesalan tentang masa LAMPAU ("last week") → wish + past perfect: "had had". "I wish I had" untuk keadaan sekarang.' },
+  { topic: G, subtopic: 'Conditionals, wish & subjunctive',
+    prompt: 'If she had left home earlier, she ___ the bus.',
+    options: ['would not have missed', 'would not miss', 'will not miss', 'had not missed'], answer: 0,
+    explanation: 'Conditional tipe 3 (pengandaian masa lampau): If + had + V3, ... would have + V3.' },
+  { topic: G, subtopic: 'Participial phrases',
+    prompt: '___ by Fatmawati, the first Indonesian flag was raised on 17 August 1945.',
+    options: ['Sewn', 'Sewing', 'It was sewn', 'Having sewn'], answer: 0,
+    explanation: 'Benderanya DIJAHIT (pasif), jadi frasa pembukanya memakai V3: "Sewn by Fatmawati". "Sewing / Having sewn" berarti benderanya yang menjahit.' },
+  { topic: G, subtopic: 'Conditionals, wish & subjunctive',
+    prompt: 'The teacher insisted that every student ___ on time.',
+    options: ['arrive', 'arrives', 'arrived', 'arriving'], answer: 0,
+    explanation: 'Setelah insist / suggest / recommend / demand + that, kata kerja memakai bentuk dasar (subjunctive) untuk semua subjek: "every student arrive".' },
+  { topic: G, subtopic: 'Relative clauses',
+    prompt: 'The house ___ my grandfather was born is now a museum.',
+    options: ['in which', 'which', 'in where', 'at that'], answer: 0,
+    explanation: 'Kakek lahir DI rumah itu → "born in the house" → "the house in which ..." (bisa juga "where"). "in where" salah karena "where" sudah mengandung arti "di".' },
+  { topic: G, subtopic: 'Conjunctions',
+    prompt: 'The new library is not only modern ___ comfortable.',
+    options: ['but also', 'and also', 'but too', 'as well'], answer: 0,
+    explanation: 'Pasangan tetap: "not only ... but also ...".' },
+  { topic: G, subtopic: 'Conjunctions',
+    prompt: 'The test was ___ difficult that only three students passed.',
+    options: ['so', 'such', 'too', 'very'], answer: 0,
+    explanation: 'so + adjective + that (begitu ... sehingga). "such" dipakai sebelum kata benda: "such a difficult test that ...".' },
+  { topic: G, subtopic: 'Conjunctions',
+    prompt: 'It was ___ beautiful day that we decided to go to the beach.',
+    options: ['such a', 'so', 'such', 'so a'], answer: 0,
+    explanation: 'Ada kata benda tunggal ("day") → such + a + adjective + noun + that.' },
+  { topic: G, subtopic: 'Gerund & infinitive',
+    prompt: '___ English every day is the best way to improve your speaking.',
+    options: ['Practising', 'Practise', 'To practising', 'Practised'], answer: 0,
+    explanation: 'Kata kerja yang menjadi SUBJEK kalimat memakai gerund (V-ing): "Practising English every day is ...".' },
+  { topic: G, subtopic: 'Subject-verb agreement',
+    prompt: 'The principal, along with the teachers, ___ the students at the gate every morning.',
+    options: ['greets', 'greet', 'are greeting', 'have greeted'], answer: 0,
+    explanation: 'Frasa "along with / together with / as well as ..." tidak menambah jumlah subjek. Subjeknya tetap "The principal" (tunggal) → "greets".' },
+  { topic: G, subtopic: 'Gerund & infinitive',
+    prompt: "My parents don't allow me ___ my phone during dinner.",
+    options: ['to use', 'use', 'using', 'used'], answer: 0,
+    explanation: 'Pola: allow + orang + to + V1. Sama dengan ask, tell, want, encourage + orang + to V1.' },
+  { topic: G, subtopic: 'Participial phrases',
+    prompt: 'While ___ for the bus, Rafi met his old friend.',
+    options: ['waiting', 'he waiting', 'waited', 'to wait'], answer: 0,
+    explanation: 'Klausa "While he was waiting" bisa dipendekkan menjadi "While waiting" karena subjeknya sama (Rafi).' },
+
+  // ===== ERROR RECOGNITION & SYNTAX (15) =====
+  er('The results of the experiment [A]that[/A] was conducted last month [B]shows[/B] [C]that[/C] plants grow faster [D]with[/D] music.', 1,
+    'Subject-verb agreement', 'Subjek utamanya "The results" (jamak), bukan "experiment" → "show". Jangan terkecoh kata benda tunggal yang ada di dekat kata kerja.'),
+  er('When I [A]was[/A] a child, I [B]used to[/B] spend every holiday at my grandmother\'s house, where I [C]learn[/C] how [D]to cook[/D].', 2,
+    'Tenses & time expressions', 'Seluruh cerita terjadi di masa kecil (lampau) → "learned". Tenses harus konsisten dalam satu kalimat.'),
+  er('My brother and I [A]painted[/A] the fence [B]by ourself[/B] [C]without[/C] any [D]help[/D].', 1,
+    'Pronouns', 'Subjeknya "my brother and I" (kami) → reflexive pronoun jamak "ourselves". "ourself" bukan bentuk yang benar.'),
+  er('The prize [A]was[/A] [B]shared[/B] between my best friend and [C]I[/C] [D]after[/D] the competition.', 2,
+    'Pronouns', 'Setelah preposisi ("between") harus memakai pronoun OBJEK: "between my best friend and me". Kesalahan ini juga sering dibuat penutur asli.'),
+  er('Of the two candidates, Sinta is [A]the most[/A] qualified [B]for[/B] the position [C]because[/C] she has [D]more[/D] experience.', 0,
+    'Degrees of comparison', 'Kalau yang dibandingkan hanya DUA, tata bahasa formal (aturan TOEFL) memakai comparative: "the more qualified". "The most" untuk tiga atau lebih.'),
+  er('He wants to become [A]an[/A] university lecturer [B]because[/B] he [C]enjoys[/C] [D]sharing[/D] knowledge.', 0,
+    'Articles & quantifiers', '"university" diucapkan /ju:/ (bunyi konsonan "y"), jadi memakai "a": "a university". Pemilihan a/an mengikuti BUNYI, bukan huruf.'),
+  er('The [A]economy[/A] growth of the region [B]has[/B] [C]increased[/C] [D]steadily[/D] since 2020.', 0,
+    'Word forms', 'Sebelum kata benda "growth" dibutuhkan kata sifat: "economic growth". "economy" adalah kata benda.'),
+  er('The students listened [A]careful[/A] [B]to[/B] the instructions [C]given[/C] by [D]the[/D] examiner.', 0,
+    'Word forms', 'Yang dijelaskan adalah kata kerja "listened" → adverb "carefully".'),
+  er('The job requires [A]creativity[/A], [B]patience[/B], and [C]being able[/C] to work [D]in[/D] a team.', 2,
+    'Sentence structure (syntax)', 'Daftar harus sejajar (parallel): dua kata benda (creativity, patience), jadi yang ketiga juga kata benda: "the ability to work in a team".'),
+  er('Rarely [A]we have seen[/A] such a [B]talented[/B] student [C]in[/C] [D]our[/D] school.', 0,
+    'Inversion', 'Diawali kata negatif "Rarely" → wajib inversi: "Rarely HAVE WE seen ...".'),
+  er('The scientist [A]whom[/A] discovered the vaccine [B]was[/B] [C]awarded[/C] a prize [D]by[/D] the government.', 0,
+    'Relative clauses', 'Kata ganti relatif di sini berfungsi sebagai SUBJEK ("... discovered the vaccine") → "who". "whom" hanya untuk objek.'),
+  er('Rina [A]has worked[/A] at the hospital [B]since[/B] five years, and she [C]still[/C] [D]enjoys[/D] it.', 1,
+    'Tenses & time expressions', '"since" + titik waktu (since 2020); "for" + lamanya waktu (for five years). Benar: "for five years".'),
+  er('There [A]are[/A] [B]less[/B] students in the class today [C]because[/C] many [D]of them[/D] are sick.', 1,
+    'Articles & quantifiers', '"students" dapat dihitung → "fewer". "less" untuk benda yang tidak dapat dihitung (less water, less time).'),
+  { topic: E, subtopic: 'Sentence structure (syntax)',
+    prompt: 'Arrange the words into a correct sentence:\n(1) where   (2) I wonder   (3) he   (4) the money   (5) put',
+    options: ['2 – 1 – 3 – 5 – 4', '2 – 1 – 5 – 3 – 4', '2 – 3 – 1 – 5 – 4', '2 – 1 – 5 – 4 – 3'], answer: 0,
+    explanation: '"I wonder where he put the money." Pertanyaan tidak langsung memakai susunan berita: where + subjek (he) + kata kerja (put).' },
+  { topic: E, subtopic: 'Sentence structure (syntax)',
+    prompt: 'Arrange the words into a correct sentence:\n(1) had   (2) she   (3) known   (4) the truth,   (5) she would have told us',
+    options: ['1 – 2 – 3 – 4 – 5', '2 – 1 – 3 – 4 – 5', '2 – 3 – 1 – 4 – 5', '1 – 3 – 2 – 4 – 5'], answer: 0,
+    explanation: '"Had she known the truth, she would have told us." = "If she had known ..." Kata "if" dihilangkan dan "had" dipindah ke depan subjek (inversi conditional tipe 3).' },
+
+  // ===== VOCABULARY & IDIOMATIC EXPRESSIONS (12) =====
+  { topic: V, subtopic: 'Word meaning',
+    prompt: 'The village was abandoned after the volcano erupted.\nThe word "abandoned" is closest in meaning to ...',
+    options: ['left empty', 'rebuilt', 'visited', 'decorated'], answer: 0,
+    explanation: '"abandoned" = ditinggalkan / dikosongkan.' },
+  { topic: V, subtopic: 'Word meaning',
+    prompt: "The professor's explanation was so ambiguous that many students were confused.\nThe word \"ambiguous\" is closest in meaning to ...",
+    options: ['unclear', 'long', 'boring', 'strict'], answer: 0,
+    explanation: '"ambiguous" = bermakna ganda / tidak jelas. Petunjuknya: "many students were confused".' },
+  { topic: V, subtopic: 'Collocations',
+    prompt: 'Could you ___ me a favour and close the window?',
+    options: ['do', 'make', 'give', 'take'], answer: 0,
+    explanation: 'Pasangan baku: "do someone a favour" (menolong seseorang).' },
+  { topic: V, subtopic: 'Word meaning',
+    prompt: 'Dimas was reluctant to speak in front of the class.\nThe opposite of "reluctant" is ...',
+    options: ['eager', 'afraid', 'unable', 'tired'], answer: 0,
+    explanation: '"reluctant" = enggan / tidak mau. Lawannya "eager" = bersemangat / ingin sekali.' },
+  { topic: V, subtopic: 'Idioms',
+    prompt: 'Learning a new language doesn\'t happen overnight; you have to be patient.\n"Happen overnight" means ...',
+    options: ['happen very quickly', 'happen at night', 'happen by accident', 'happen every day'], answer: 0,
+    explanation: '"overnight" di sini berarti dalam waktu sangat singkat / tiba-tiba. Petunjuknya: "you have to be patient".' },
+  { topic: V, subtopic: 'Idioms',
+    prompt: 'Don\'t beat around the bush. Just tell me what happened.\n"Beat around the bush" means ...',
+    options: ['avoid talking about the main point', 'hit something in the garden', 'walk around slowly', 'speak too loudly'], answer: 0,
+    explanation: 'Idiom "beat around the bush" = berbelit-belit, tidak langsung ke inti.' },
+  { topic: V, subtopic: 'Phrasal verbs',
+    prompt: 'After failing twice, Rudi finally passed the test. His hard work paid off.\n"Paid off" means ...',
+    options: ['brought success', 'cost a lot of money', 'was wasted', 'was finished'], answer: 0,
+    explanation: '"pay off" (untuk usaha) = membuahkan hasil.' },
+  { topic: V, subtopic: 'Idioms',
+    prompt: 'I\'m sorry, I can\'t make it to the meeting tomorrow; something came up.\n"Make it" means ...',
+    options: ['attend', 'build', 'prepare', 'cancel'], answer: 0,
+    explanation: '"make it (to ...)" = bisa datang / hadir.' },
+  { topic: V, subtopic: 'Phrasal verbs',
+    prompt: 'We need to come up with a better idea for the school project.\n"Come up with" means ...',
+    options: ['think of', 'agree with', 'give up', 'write down'], answer: 0,
+    explanation: '"come up with" = menemukan / memunculkan (ide, solusi).' },
+  { topic: V, subtopic: 'Phrasal verbs',
+    prompt: 'The meeting was put off until next week because the principal was sick.\n"Put off" means ...',
+    options: ['postponed', 'cancelled', 'started', 'moved earlier'], answer: 0,
+    explanation: '"put off" = menunda. Bukan "cancelled" (dibatalkan), karena rapatnya tetap ada, hanya diundur ("until next week").' },
+  { topic: V, subtopic: 'Collocations',
+    prompt: 'She was disappointed because her friend ___ his promise again.',
+    options: ['broke', 'cut', 'lost', 'destroyed'], answer: 0,
+    explanation: 'Pasangan baku: "break a promise" (ingkar janji); lawannya "keep a promise".' },
+  { topic: V, subtopic: 'Word forms',
+    prompt: "The new policy had a ___ effect on students' health.",
+    options: ['beneficial', 'benefit', 'beneficially', 'benefited'], answer: 0,
+    explanation: 'Di antara "a" dan kata benda "effect" dibutuhkan kata sifat → "beneficial" (bermanfaat).' },
+
+  // ===== READING (13) =====
+  { topic: R, subtopic: 'Main idea, purpose & attitude', passage: 'mangrove',
+    prompt: 'What is the passage mainly about?',
+    options: ['The importance of mangroves and the threats they face', 'How to plant mangrove trees', 'Shrimp farming in Indonesia', 'Why salty water kills most plants'], answer: 0,
+    explanation: 'Paragraf 1: keunikan mangrove; paragraf 2: manfaatnya; paragraf 3: ancaman dan upaya penanaman. Pilihan lain hanya detail kecil.' },
+  { topic: R, subtopic: 'Detail & NOT questions', passage: 'mangrove',
+    prompt: 'According to the passage, how do some mangroves deal with salt?',
+    options: ['They store it in old leaves that later fall off.', 'They grow only in fresh water.', 'They release it through their flowers.', 'They change it into sugar.'], answer: 0,
+    explanation: 'Paragraf 1: "others store it in old leaves that later fall off."' },
+  { topic: R, subtopic: 'Vocabulary in context & reference', passage: 'mangrove',
+    prompt: 'The word "nursery" in paragraph 2 is closest in meaning to ...',
+    options: ['a place where young animals grow', 'a hospital for sick animals', 'a school for small children', 'a type of tree'], answer: 0,
+    explanation: 'Konteksnya: "a nursery for young fish, crabs, and shrimp". Artinya tempat hewan muda tumbuh. Arti "taman kanak-kanak" tidak cocok dengan konteks ini.' },
+  { topic: R, subtopic: 'Vocabulary in context & reference', passage: 'mangrove',
+    prompt: 'The phrase "many of which" in paragraph 2 refers to ...',
+    options: ['young fish, crabs, and shrimp', 'the thick roots', 'local fishermen', 'coastal villages'], answer: 0,
+    explanation: 'Yang "later caught by local fishermen" (ditangkap nelayan) adalah ikan, kepiting, dan udang.' },
+  { topic: R, subtopic: 'Detail & NOT questions', passage: 'mangrove',
+    prompt: 'Which of the following is NOT mentioned as a benefit of mangroves?',
+    options: ['Providing wood for building houses', 'Protecting villages from storms', 'Giving young sea animals a place to grow', 'Storing carbon'], answer: 0,
+    explanation: 'Kayu untuk bangunan tidak disebut sama sekali. Tiga lainnya ada di paragraf 2.' },
+  { topic: R, subtopic: 'Inference', passage: 'mangrove',
+    prompt: 'What can be inferred about the replanting efforts?',
+    options: ['Their results will not be seen immediately.', 'They have stopped all mangrove loss.', 'They are only carried out in Riau.', 'They are paid for by shrimp farms.'], answer: 0,
+    explanation: 'Teks: "it takes years for young trees to grow". Artinya hasilnya tidak langsung terlihat. "including some in Riau" berarti Riau hanya salah satunya.' },
+  { topic: R, subtopic: 'Main idea, purpose & attitude', passage: 'mangrove',
+    prompt: "What is the author's attitude toward the replanting efforts?",
+    options: ['Hopeful', 'Angry', 'Uninterested', 'Doubtful'], answer: 0,
+    explanation: 'Kata "Fortunately" dan kalimat "people are beginning to understand" menunjukkan sikap penuh harapan (hopeful).' },
+  { topic: R, subtopic: 'Main idea, purpose & attitude', passage: 'sleep',
+    prompt: "What is the author's main purpose in the passage?",
+    options: ['To explain why teenagers often have trouble sleeping and what can help', 'To criticise teenagers for being lazy', 'To describe how the brain produces hormones', 'To persuade schools to give less homework'], answer: 0,
+    explanation: 'Teks menjelaskan penyebab (jam biologis), akibat, lalu solusi. Penulis justru membantah anggapan "malas".' },
+  { topic: R, subtopic: 'Detail & NOT questions', passage: 'sleep',
+    prompt: 'According to the passage, melatonin is ...',
+    options: ['a hormone that makes people feel sleepy', 'a type of sleeping medicine', 'a light from computer screens', 'a healthy sleeping habit'], answer: 0,
+    explanation: 'Paragraf 2: "melatonin, the hormone that makes us feel sleepy".' },
+  { topic: R, subtopic: 'Inference', passage: 'sleep',
+    prompt: 'It can be inferred from paragraph 1 that many parents ...',
+    options: ['misunderstand why their teenagers wake up late', 'go to bed after midnight', 'study how the brain works', 'want schools to start later'], answer: 0,
+    explanation: 'Orang tua mengira penyebabnya malas, padahal ilmuwan menemukan penjelasan lain. Artinya mereka salah paham.' },
+  { topic: R, subtopic: 'Vocabulary in context & reference', passage: 'sleep',
+    prompt: 'The word "shifts" in paragraph 2 is closest in meaning to ...',
+    options: ['changes', 'stops', 'breaks', 'grows'], answer: 0,
+    explanation: '"the body\'s internal clock shifts" = jam biologis BERGESER/BERUBAH (melatonin keluar dua jam lebih lambat).' },
+  { topic: R, subtopic: 'Detail & NOT questions', passage: 'sleep',
+    prompt: 'Which of the following habits is NOT suggested in the passage?',
+    options: ['Drinking warm milk before bed', 'Avoiding screens before bed', 'Going to sleep at the same time every night', 'Getting sunlight in the morning'], answer: 0,
+    explanation: 'Susu hangat tidak disebut. Tiga kebiasaan lainnya ada di paragraf terakhir.' },
+  { topic: R, subtopic: 'Main idea, purpose & attitude', passage: 'sleep',
+    prompt: 'Why does the author mention schools that start classes later?',
+    options: ['To give an example of a solution that has shown good results', 'To complain that school starts too early', 'To compare teenagers with young children', 'To explain how melatonin works'], answer: 0,
+    explanation: 'Sekolah-sekolah itu disebut sebagai contoh solusi yang terbukti: "better attendance and grades".' },
+];
+
+const QUESTIONS = RAW.map((q, i) => ({ id: i + 1, ...q }));
+const api = { TOPICS, PASSAGES, QUESTIONS };
+if (typeof module !== 'undefined') module.exports = api;
+if (typeof window !== 'undefined') window.QBANK2 = api;
+})();
+
+</script>
+<script>
 // Logika murni: acak opsi, penilaian, ringkasan.
 (function (root) {
   const POINTS = { correct: 4, wrong: -1, blank: 0 };
@@ -498,9 +778,9 @@ if (typeof window !== 'undefined') window.QBANK = api;
     return res;
   }
 
-  function waSummary(name, r) {
+  function waSummary(name, r, testName) {
     const lines = [
-      `Hasil Tes Diagnostik Bahasa Inggris — ${name || 'Peserta'}`,
+      `Hasil ${testName || 'Tes Diagnostik'} Bahasa Inggris — ${name || 'Peserta'}`,
       `Skor: ${r.total} / ${r.max}`,
       `Benar ${r.correct} · Salah ${r.wrong} · Kosong ${r.blank}`,
       '',
@@ -525,23 +805,33 @@ if (typeof window !== 'undefined') window.QBANK = api;
 </script>
 <script>
 (function(){
-  const { QUESTIONS: RAWQ, PASSAGES, TOPICS } = window.QBANK;
   const L = window.QLOGIC;
-  const SEED = 20270132;
-  const DURATION = 60 * 60 * 1000;
-  const KEY = 'tesDiagnostikBI.v1';
-  const Q = L.shuffleOptions(RAWQ, SEED);
+  const TESTS = [
+    { id: 1, label: 'Tes 1 · Dasar', desc: 'Level SMP kelas 7, sedikit di atas pelajaran sekolah.', bank: window.QBANK,
+      key: 'tesDiagnostikBI.v1', seed: 20270132, minutes: 60 },
+    { id: 2, label: 'Tes 2 · Lanjutan (setara TOEFL)', desc: 'Struktur dan bacaan setara TOEFL ITP / olimpiade SMP tingkat atas.', bank: window.QBANK2,
+      key: 'tesDiagnostikBI.t2.v1', seed: 20270294, minutes: 60 },
+  ].filter(t => t.bank);
+  const NAME_KEY = 'tesDiagnostikBI.name';
   const LET = ['A','B','C','D'];
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
   // ---------- storage (aman jika localStorage tidak tersedia) ----------
-  let mem = null;
-  function load(){ try { const v = localStorage.getItem(KEY); return v ? JSON.parse(v) : mem; } catch(e){ return mem; } }
-  function save(s){ mem = s; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch(e){} }
-  function wipe(){ mem = null; try { localStorage.removeItem(KEY); } catch(e){} }
+  const mem = {};
+  function load(k){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : (mem[k] ?? null); } catch(e){ return mem[k] ?? null; } }
+  function save(k, v){ mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  function wipe(k){ delete mem[k]; try { localStorage.removeItem(k); } catch(e){} }
 
-  let state = load();
+  // ---------- tes aktif ----------
+  let T = null, Q = [], PASSAGES = {}, state = null, DURATION = 0, timerId = null;
+  function use(test){
+    T = test; PASSAGES = test.bank.PASSAGES; DURATION = test.minutes * 60000;
+    Q = L.shuffleOptions(test.bank.QUESTIONS, test.seed);
+    state = load(test.key);
+  }
+  const persist = () => save(T.key, state);
+  const fmt = ms => { const m = Math.floor(ms / 60000), s = Math.floor(ms / 1000) % 60; return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`; };
 
   // ---------- render prompt ----------
   function renderPrompt(q){
@@ -552,19 +842,59 @@ if (typeof window !== 'undefined') window.QBANK = api;
     }
     return `<div class="prompt">${esc(q.prompt)}</div>`;
   }
-
   function sectionTitle(topic){
     const qs = Q.filter(q => q.topic === topic);
-    return `${topic} <span class="muted" style="font-weight:400">· soal ${qs[0].id}–${qs[qs.length-1].id}</span>`;
+    return `${esc(topic)} <span class="muted" style="font-weight:400">· soal ${qs[0].id}–${qs[qs.length-1].id}</span>`;
   }
   function passageRange(key){
     const qs = Q.filter(q => q.passage === key);
     return `${PASSAGES[key].title} — untuk soal ${qs[0].id}–${qs[qs.length-1].id}`;
   }
 
+  // ---------- START ----------
+  const nameEl = $('#name');
+  function renderStart(){
+    show('start'); clearInterval(timerId);
+    let html = '';
+    for (const t of TESTS) {
+      const st = load(t.key);
+      const n = t.bank.QUESTIONS.length;
+      let status = `<span class="muted">${n} soal · ${t.minutes} menit</span>`, btn = `<button class="btn" data-act="start" data-t="${t.id}">Mulai ${esc(t.label.split(' · ')[0])}</button>`;
+      if (st && st.submittedAt) {
+        use(t); const r = L.score(Q, st.answers);
+        status = `<span class="chip ok">Selesai · ${r.total}/${r.max}</span>`;
+        btn = `<button class="btn secondary" data-act="result" data-t="${t.id}">Lihat hasil</button>`;
+      } else if (st && st.startedAt) {
+        const left = L.remainingMs(st.startedAt, Date.now(), t.minutes * 60000);
+        status = left > 0 ? `<span class="chip blank">Sedang dikerjakan · sisa ${fmt(left)}</span>` : `<span class="chip blank">Waktu habis</span>`;
+        btn = `<button class="btn" data-act="resume" data-t="${t.id}">${left > 0 ? 'Lanjutkan' : 'Lihat hasil'}</button>`;
+      }
+      html += `<div class="card test-card stack"><div><div class="tc-title">${esc(t.label)}</div><div class="muted" style="font-size:.92rem">${esc(t.desc)}</div></div><div>${status}</div>${btn}</div>`;
+    }
+    $('#testList').innerHTML = html;
+    syncStartButtons();
+  }
+  function syncStartButtons(){
+    const ok = nameEl.value.trim().length >= 2;
+    document.querySelectorAll('#testList [data-act="start"]').forEach(b => { b.disabled = !ok; });
+  }
+  nameEl.value = load(NAME_KEY) || (load(TESTS[0].key) || {}).name || '';
+  nameEl.addEventListener('input', () => { save(NAME_KEY, nameEl.value.trim()); syncStartButtons(); });
+  $('#testList').addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]'); if (!b || b.disabled) return;
+    const t = TESTS.find(x => x.id === +b.dataset.t); use(t);
+    if (b.dataset.act === 'start') {
+      state = { name: nameEl.value.trim(), startedAt: Date.now(), answers: {}, submittedAt: null };
+      persist(); startExam();
+    } else if (b.dataset.act === 'resume') {
+      if (L.remainingMs(state.startedAt, Date.now(), DURATION) <= 0) submit(true); else startExam();
+    } else renderResult();
+    window.scrollTo(0, 0);
+  });
+
   // ---------- EXAM ----------
   function buildExam(){
-    let html = '', lastTopic = null, lastPassage = null;
+    let html = `<div class="eyebrow" style="margin-top:8px">${esc(T.label)}</div>`, lastTopic = null, lastPassage = null;
     for (const q of Q) {
       if (q.topic !== lastTopic) { html += `<h2>${sectionTitle(q.topic)}</h2>`; lastTopic = q.topic; }
       if (q.passage && q.passage !== lastPassage) {
@@ -580,44 +910,38 @@ if (typeof window !== 'undefined') window.QBANK = api;
     html += `<div class="submit-zone card stack"><div><b>Sudah selesai?</b> <span class="muted">Cek dulu nomor yang masih kosong lewat tombol "Nomor".</span></div><button class="btn" id="btnSubmit">Kumpulkan jawaban</button></div>`;
     $('#paper').innerHTML = html;
     $('#grid').innerHTML = Q.map(q => `<a href="#q${q.id}" data-g="${q.id}">${q.id}</a>`).join('');
-    $('#paper').addEventListener('click', e => {
-      const b = e.target.closest('.opt'); if (!b) return;
-      const id = +b.dataset.q, i = +b.dataset.i;
-      if (state.answers[id] === i) delete state.answers[id]; else state.answers[id] = i;
-      save(state); paintAnswers();
-    });
-    $('#btnSubmit').addEventListener('click', confirmSubmit);
-    $('#grid').addEventListener('click', e => { if (e.target.closest('a')) toggleGrid(false); });
   }
+  $('#paper').addEventListener('click', e => {
+    if (e.target.closest('#btnSubmit')) { confirmSubmit(); return; }
+    const b = e.target.closest('.opt'); if (!b || !state || state.submittedAt) return;
+    const id = +b.dataset.q, i = +b.dataset.i;
+    if (state.answers[id] === i) delete state.answers[id]; else state.answers[id] = i;
+    persist(); paintAnswers();
+  });
+  $('#grid').addEventListener('click', e => { if (e.target.closest('a')) toggleGrid(false); });
+  $('#btnGrid').addEventListener('click', () => toggleGrid());
 
   function paintAnswers(){
-    document.querySelectorAll('#paper .opt').forEach(b => {
-      b.classList.toggle('sel', state.answers[+b.dataset.q] === +b.dataset.i);
-    });
+    document.querySelectorAll('#paper .opt').forEach(b => b.classList.toggle('sel', state.answers[+b.dataset.q] === +b.dataset.i));
     document.querySelectorAll('#grid a').forEach(a => a.classList.toggle('done', state.answers[+a.dataset.g] !== undefined));
     $('#prog').textContent = `${Object.keys(state.answers).length}/${Q.length} dijawab`;
   }
-
   function toggleGrid(force){
-    const g = $('#grid'); const show = force ?? g.classList.contains('hidden');
-    g.classList.toggle('hidden', !show); $('#btnGrid').setAttribute('aria-expanded', show);
-    $('#btnGrid').textContent = show ? 'Nomor ▴' : 'Nomor ▾';
+    const g = $('#grid'); const showIt = force ?? g.classList.contains('hidden');
+    g.classList.toggle('hidden', !showIt); $('#btnGrid').setAttribute('aria-expanded', showIt);
+    $('#btnGrid').textContent = showIt ? 'Nomor ▴' : 'Nomor ▾';
   }
-
-  let timerId = null;
   function tick(){
+    if (!state || state.submittedAt) return;
     const ms = L.remainingMs(state.startedAt, Date.now(), DURATION);
-    const m = Math.floor(ms / 60000), s = Math.floor(ms / 1000) % 60;
-    const t = $('#timer'); t.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-    t.classList.toggle('low', ms < 5 * 60000);
+    const t = $('#timer'); t.textContent = fmt(ms); t.classList.toggle('low', ms < 5 * 60000);
     if (ms <= 0) submit(true);
   }
-
   function startExam(){
-    show('exam'); buildExam(); paintAnswers();
-    tick(); timerId = setInterval(tick, 1000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && state && !state.submittedAt) tick(); });
+    show('exam'); toggleGrid(false); buildExam(); paintAnswers();
+    clearInterval(timerId); tick(); timerId = setInterval(tick, 1000);
   }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('#exam').classList.contains('hidden')) tick(); });
 
   function ask(html, yesLabel){
     return new Promise(res => {
@@ -627,7 +951,6 @@ if (typeof window !== 'undefined') window.QBANK = api;
       $('#modalYes').onclick = () => done(true); $('#modalNo').onclick = () => done(false);
     });
   }
-
   async function confirmSubmit(){
     const blank = Q.length - Object.keys(state.answers).length;
     const msg = blank > 0
@@ -635,32 +958,36 @@ if (typeof window !== 'undefined') window.QBANK = api;
       : `<b>Semua soal sudah dijawab.</b><br><span class="muted">Setelah dikumpulkan, jawaban tidak bisa diubah.</span>`;
     if (await ask(msg, 'Kumpulkan')) submit(false);
   }
-
   function submit(auto){
     if (state.submittedAt) return;
     clearInterval(timerId);
-    state.submittedAt = Date.now(); state.auto = !!auto; save(state);
+    state.submittedAt = auto ? Math.min(Date.now(), state.startedAt + DURATION) : Date.now();
+    state.auto = !!auto; persist();
     renderResult(); window.scrollTo(0, 0);
   }
 
   // ---------- RESULT ----------
   function level(p){ return p >= 80 ? ['l3','Kuat'] : p >= 50 ? ['l2','Cukup'] : ['l1','Perlu latihan']; }
   function barColor(p){ return p >= 80 ? 'var(--ok)' : p >= 50 ? '#c9a94a' : 'var(--bad)'; }
+  const FILTER_LABEL = { all: 'Semua soal', wrong: 'Soal yang salah', blank: 'Soal yang kosong', correct: 'Soal yang benar' };
 
   function renderResult(){
     show('result');
     const r = L.score(Q, state.answers);
-    const used = Math.round(((state.submittedAt - state.startedAt) / 60000));
+    const used = Math.max(1, Math.round((state.submittedAt - state.startedAt) / 60000));
     const weak = r.bySubtopic.filter(s => s.pct < 50);
-    let html = `
-      <div class="eyebrow">Hasil Tes Diagnostik</div>
+    const date = new Date(state.submittedAt).toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' });
+    $('#result').innerHTML = `
+      <button class="back no-print" id="btnBack">← Daftar tes</button>
+      <div class="eyebrow">Hasil ${esc(T.label)}</div>
       <h1>${esc(state.name)}</h1>
+      <p class="muted print-only" style="margin-top:0">Dikerjakan ${esc(date)}</p>
       <div class="card">
         <div class="score"><span class="big">${r.total}</span><span class="muted">/ ${r.max} poin</span></div>
         <div class="chips">
           <span class="chip ok">Benar ${r.correct}</span><span class="chip bad">Salah ${r.wrong}</span><span class="chip blank">Kosong ${r.blank}</span>
         </div>
-        <p class="muted" style="margin:.8em 0 0;font-size:.9rem">${state.auto ? 'Waktu habis, jawaban dikumpulkan otomatis.' : `Selesai dalam ±${Math.min(used,60)} menit.`}</p>
+        <p class="muted" style="margin:.8em 0 0;font-size:.9rem">${state.auto ? 'Waktu habis, jawaban dikumpulkan otomatis.' : `Selesai dalam ±${Math.min(used, T.minutes)} dari ${T.minutes} menit.`}</p>
       </div>
 
       <h2>Per topik (sesuai kisi-kisi lomba)</h2>
@@ -676,40 +1003,49 @@ if (typeof window !== 'undefined') window.QBANK = api;
       r.bySubtopic.map(s => { const [c, t] = level(s.pct); return `<tr><td>${esc(s.name)}</td><td class="n">${s.correct}/${s.n}</td><td><span class="lvl ${c}">${t}</span></td></tr>`; }).join('') +
       `</tbody></table></div>
 
-      <div class="stack" style="margin-top:18px">
-        <button class="btn wa" id="btnWa">Kirim hasil ke WhatsApp</button>
+      <div class="actions no-print">
+        <button class="btn wa" id="btnWa">Kirim ringkasan ke WhatsApp</button>
+        <button class="btn secondary" id="btnPdf">Simpan sebagai PDF</button>
+        <p class="muted" style="font-size:.85rem;margin:0">PDF berisi ringkasan di atas dan pembahasan sesuai filter yang sedang dipilih di bawah. Kalau tombol PDF tidak bereaksi, buka link ini di Chrome (bukan dari dalam aplikasi WhatsApp).</p>
       </div>
 
-      <h2>Pembahasan & kunci jawaban</h2>
-      <div class="filters" id="filters">
+      <h2 id="reviewTitle">Pembahasan & kunci jawaban</h2>
+      <div class="filters no-print" id="filters">
         <button data-f="all" class="on">Semua (${Q.length})</button>
         <button data-f="wrong">Salah (${r.wrong})</button>
         <button data-f="blank">Kosong (${r.blank})</button>
         <button data-f="correct">Benar (${r.correct})</button>
       </div>
       <div id="review"></div>
-      <div class="stack" style="margin-top:28px">
-        <button class="btn secondary" id="btnReset">Hapus hasil & mulai ulang</button>
+      <div class="stack no-print" style="margin-top:28px">
+        <button class="btn secondary" id="btnReset">Hapus hasil ${esc(T.label.split(' · ')[0])} & mulai ulang</button>
       </div>`;
-    $('#result').innerHTML = html;
     renderReview('all');
     $('#filters').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       document.querySelectorAll('#filters button').forEach(x => x.classList.toggle('on', x === b));
       renderReview(b.dataset.f);
     });
+    $('#btnBack').addEventListener('click', () => { renderStart(); window.scrollTo(0, 0); });
     $('#btnWa').addEventListener('click', () => {
-      window.open('https://wa.me/?text=' + encodeURIComponent(L.waSummary(state.name, r)), '_blank');
+      window.open('https://wa.me/?text=' + encodeURIComponent(L.waSummary(state.name, r, T.label)), '_blank');
+    });
+    $('#btnPdf').addEventListener('click', () => {
+      const old = document.title;
+      document.title = `Hasil ${T.label.split(' · ')[0]} - ${state.name}`.replace(/[^\w\s.-]/g, '');
+      window.print();
+      setTimeout(() => { document.title = old; }, 1000);
     });
     $('#btnReset').addEventListener('click', async () => {
-      if (await ask('<b>Hapus hasil tes ini?</b><br><span class="muted">Skor dan jawaban akan hilang dari HP ini. Kirim ke WhatsApp dulu kalau ingin disimpan.</span>', 'Hapus')) {
-        wipe(); location.reload();
+      if (await ask(`<b>Hapus hasil ${esc(T.label)}?</b><br><span class="muted">Skor dan jawaban tes ini akan hilang dari HP ini. Tes lain tidak terpengaruh. Simpan PDF atau kirim ke WhatsApp dulu kalau ingin disimpan.</span>`, 'Hapus')) {
+        wipe(T.key); renderStart(); window.scrollTo(0, 0);
       }
     });
   }
 
   function renderReview(filter){
     const labels = { correct: 'Benar', wrong: 'Salah', blank: 'Kosong' };
+    $('#reviewTitle').textContent = `Pembahasan & kunci jawaban — ${FILTER_LABEL[filter]}`;
     let html = '', lastPassage = null;
     for (const q of Q) {
       const st = L.statusOf(q, state.answers);
@@ -736,23 +1072,8 @@ if (typeof window !== 'undefined') window.QBANK = api;
     $('#review').innerHTML = html || '<p class="muted">Tidak ada soal di kategori ini.</p>';
   }
 
-  // ---------- routing ----------
   function show(id){ ['start','exam','result'].forEach(s => $('#'+s).classList.toggle('hidden', s !== id)); }
-
-  const nameEl = $('#name');
-  nameEl.addEventListener('input', () => { $('#btnStart').disabled = nameEl.value.trim().length < 2; });
-  $('#btnStart').addEventListener('click', () => {
-    state = { name: nameEl.value.trim(), startedAt: Date.now(), answers: {}, submittedAt: null };
-    save(state); startExam(); window.scrollTo(0, 0);
-  });
-  $('#btnResume').addEventListener('click', () => { startExam(); });
-  $('#btnGrid').addEventListener('click', () => toggleGrid());
-
-  if (state && state.submittedAt) renderResult();
-  else if (state && state.startedAt) {
-    if (L.remainingMs(state.startedAt, Date.now(), DURATION) <= 0) { state.submittedAt = state.startedAt + DURATION; state.auto = true; save(state); renderResult(); }
-    else { nameEl.value = state.name; $('#btnStart').classList.add('hidden'); $('#btnResume').classList.remove('hidden'); nameEl.disabled = true; }
-  }
+  renderStart();
 })();
 </script>
 </body>

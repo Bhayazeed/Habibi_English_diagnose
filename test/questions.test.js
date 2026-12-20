@@ -1,6 +1,10 @@
-const test = require('node:test');
 const assert = require('node:assert');
-const { QUESTIONS, PASSAGES, TOPICS } = require('../src/questions.js');
+const BANKS = {
+  'Tes 1': require('../src/questions.js'),
+  'Tes 2': require('../src/questions2.js'),
+};
+for (const [label, { QUESTIONS, PASSAGES, TOPICS }] of Object.entries(BANKS)) {
+const test = (name, fn) => require('node:test')(`${label}: ${name}`, fn);
 
 test('ada 60 soal dengan id 1..60 berurutan', () => {
   assert.strictEqual(QUESTIONS.length, 60);
@@ -29,13 +33,13 @@ test('setiap soal punya 4 opsi unik, kunci valid, subtopik dan pembahasan', () =
   }
 });
 
-test('soal reading merujuk ke teks yang ada, 3 teks', () => {
+test('soal reading merujuk ke teks yang ada', () => {
   const used = new Set();
   for (const q of QUESTIONS.filter(q => q.topic === TOPICS.READING)) {
     assert.ok(PASSAGES[q.passage], `teks soal ${q.id}`);
     used.add(q.passage);
   }
-  assert.strictEqual(used.size, 3);
+  assert.ok(used.size >= 2);
 });
 
 test('soal error recognition (bergaris bawah) punya tag A-D dan urutan tetap', () => {
@@ -54,4 +58,10 @@ test('setiap materi (subtopik) minimal 2 soal agar status tidak menyesatkan', ()
   const c = {};
   QUESTIONS.forEach(q => { c[q.subtopic] = (c[q.subtopic] || 0) + 1; });
   for (const [k, n] of Object.entries(c)) assert.ok(n >= 2, `${k}: ${n}`);
+});
+
+}
+
+require('node:test')('kedua tes memakai nama topik yang sama', () => {
+  assert.deepStrictEqual(BANKS['Tes 1'].TOPICS, BANKS['Tes 2'].TOPICS);
 });

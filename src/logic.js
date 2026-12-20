@@ -50,9 +50,9 @@
     return res;
   }
 
-  function waSummary(name, r) {
+  function waSummary(name, r, testName) {
     const lines = [
-      `Hasil Tes Diagnostik Bahasa Inggris — ${name || 'Peserta'}`,
+      `Hasil ${testName || 'Tes Diagnostik'} Bahasa Inggris — ${name || 'Peserta'}`,
       `Skor: ${r.total} / ${r.max}`,
       `Benar ${r.correct} · Salah ${r.wrong} · Kosong ${r.blank}`,
       '',

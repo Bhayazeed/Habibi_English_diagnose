@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const { QUESTIONS } = require('../src/questions.js');
+const Q2BANK = require('../src/questions2.js').QUESTIONS;
 const L = require('../src/logic.js');
 
 const SEED = 20270132;
@@ -21,11 +22,13 @@ test('tidak mengubah bank soal asli', () => {
   assert.strictEqual(QUESTIONS[0].answer, 0);
 });
 
-test('kunci tersebar: tiap huruf 10-20 kali', () => {
-  const c = [0, 0, 0, 0];
-  Q.forEach(q => c[q.answer]++);
-  c.forEach((n, i) => assert.ok(n >= 10 && n <= 20, `huruf ${'ABCD'[i]}: ${n}`));
-});
+for (const [label, bank, seed] of [['Tes 1', QUESTIONS, SEED], ['Tes 2', Q2BANK, 20270294]]) {
+  test(`${label}: kunci tersebar, tiap huruf 12-18 kali`, () => {
+    const c = [0, 0, 0, 0];
+    L.shuffleOptions(bank, seed).forEach(q => c[q.answer]++);
+    c.forEach((n, i) => assert.ok(n >= 12 && n <= 18, `huruf ${'ABCD'[i]}: ${n}`));
+  });
+}
 
 test('skor: semua benar 240, semua salah -60, kosong 0', () => {
   const all = {}, wrong = {};
@@ -51,8 +54,9 @@ test('rekap per topik dan subtopik, subtopik terlemah di atas', () => {
 
 test('ringkasan WhatsApp memuat nama, skor, dan subtopik lemah', () => {
   const r = L.score(Q, {});
-  const s = L.waSummary('Habibi', r);
+  const s = L.waSummary('Habibi', r, 'Tes 2 · Lanjutan');
   assert.match(s, /Habibi/);
+  assert.match(s, /Tes 2 · Lanjutan/);
   assert.match(s, /0 \/ 240/);
   assert.match(s, /Grammar & Structure/);
 });

@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#14353a">
 <style>
   :root{
-    --ink:#1b2426; --muted:#5d6b6e; --line:#dfe5e3; --paper:#f7f5f0; --card:#fff;
+    --ink:#1b2426; --muted:#5d6b6e; --line:#dfe5e3; --paper:#eef3f2; --card:#fff;
     --accent:#14353a; --accent-2:#2f6f68; --ok:#1f7a4a; --ok-bg:#e6f4ec; --bad:#b3261e; --bad-bg:#fbe9e7;
     --blank:#8a6d1d; --blank-bg:#fbf3dc; --radius:14px;
   }
@@ -77,7 +77,7 @@
   .chip.ok{background:var(--ok-bg);color:var(--ok)} .chip.bad{background:var(--bad-bg);color:var(--bad)} .chip.blank{background:var(--blank-bg);color:var(--blank)}
   .tbar{margin:12px 0}
   .tbar .lbl{display:flex;justify-content:space-between;font-size:.9rem;gap:8px}
-  .tbar .track{height:10px;background:#eceae4;border-radius:6px;overflow:hidden;margin-top:4px}
+  .tbar .track{height:10px;background:#dde6e4;border-radius:6px;overflow:hidden;margin-top:4px}
   .tbar .fill{height:100%;border-radius:6px}
   table{width:100%;border-collapse:collapse;font-size:.9rem}
   th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
@@ -98,7 +98,23 @@
   .expl{margin-top:12px;padding:10px 12px;background:#f3f6f5;border-radius:10px;font-size:.93rem}
   .expl b{color:var(--accent)}
   details.ptx summary{cursor:pointer;color:#7a5d12;font-size:.85rem;margin-top:8px}
-  @media print{.bar,.grid,.btn,.filters{display:none!important}.q{break-inside:avoid}}
+  .test-card{margin-top:14px}
+  .tc-title{font-weight:750;font-size:1.05rem}
+  .back{background:none;border:0;color:var(--accent-2);font-weight:650;padding:0 0 12px}
+  .actions{display:grid;gap:10px;margin-top:18px}
+  .print-only{display:none}
+  @media print{
+    @page{margin:14mm}
+    html,body{background:#fff;font-size:12px}
+    .no-print,.bar,.grid,#start,#exam,.modal{display:none!important}
+    .print-only{display:block}
+    .wrap{padding:0;max-width:none}
+    .card,.q{border-color:#ccc;box-shadow:none}
+    .q,.tbar,tr{break-inside:avoid}
+    h2{break-after:avoid}
+    details.ptx{display:none}
+    .chip,.lvl,.badge,.fill,.opt.right,.opt.picked-wrong,.opt .L{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
 </style>
 </head>
 <body>
@@ -107,19 +123,12 @@
 <section id="start" class="wrap">
   <div class="eyebrow">Persiapan OSP 2027 · Bahasa Inggris SMP</div>
   <h1>Tes Diagnostik Bahasa Inggris</h1>
-  <p class="muted">Tes ini untuk melihat bagian mana yang sudah kuat dan mana yang masih perlu dilatih. Kerjakan sendiri tanpa kamus atau bantuan, supaya hasilnya jujur.</p>
+  <p class="muted">Kerjakan sendiri tanpa kamus, penerjemah, atau bantuan orang lain, supaya hasilnya jujur. Skor seperti lomba: <b>benar +4</b>, <b>salah −1</b>, <b>kosong 0</b>. Tekan lagi pilihan yang sudah dipilih untuk mengosongkannya. Jawaban tersimpan otomatis; kalau halaman tertutup, buka lagi link ini untuk melanjutkan.</p>
   <div class="card stack">
     <label for="name"><b>Nama</b></label>
     <input id="name" type="text" autocomplete="name" placeholder="Tulis namamu">
-    <ul class="rules">
-      <li><b>60 soal</b>, waktu <b>60 menit</b>. Waktu habis = jawaban dikumpulkan otomatis.</li>
-      <li>Skor seperti lomba: <b>benar +4</b>, <b>salah −1</b>, <b>kosong 0</b>.</li>
-      <li>Kalau benar-benar tidak tahu, boleh dikosongkan. Tekan lagi pilihan yang sudah dipilih untuk membatalkannya.</li>
-      <li>Jawaban tersimpan otomatis. Kalau halaman tertutup, buka lagi link ini untuk melanjutkan.</li>
-    </ul>
-    <button id="btnStart" class="btn" disabled>Mulai tes</button>
-    <button id="btnResume" class="btn secondary hidden">Lanjutkan tes</button>
   </div>
+  <div id="testList"></div>
 </section>
 
 <!-- EXAM -->
@@ -150,27 +159,40 @@
 /*__QUESTIONS__*/
 </script>
 <script>
+/*__QUESTIONS2__*/
+</script>
+<script>
 /*__LOGIC__*/
 </script>
 <script>
 (function(){
-  const { QUESTIONS: RAWQ, PASSAGES, TOPICS } = window.QBANK;
   const L = window.QLOGIC;
-  const SEED = 20270132;
-  const DURATION = 60 * 60 * 1000;
-  const KEY = 'tesDiagnostikBI.v1';
-  const Q = L.shuffleOptions(RAWQ, SEED);
+  const TESTS = [
+    { id: 1, label: 'Tes 1 · Dasar', desc: 'Level SMP kelas 7, sedikit di atas pelajaran sekolah.', bank: window.QBANK,
+      key: 'tesDiagnostikBI.v1', seed: 20270132, minutes: 60 },
+    { id: 2, label: 'Tes 2 · Lanjutan (setara TOEFL)', desc: 'Struktur dan bacaan setara TOEFL ITP / olimpiade SMP tingkat atas.', bank: window.QBANK2,
+      key: 'tesDiagnostikBI.t2.v1', seed: 20270294, minutes: 60 },
+  ].filter(t => t.bank);
+  const NAME_KEY = 'tesDiagnostikBI.name';
   const LET = ['A','B','C','D'];
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
   // ---------- storage (aman jika localStorage tidak tersedia) ----------
-  let mem = null;
-  function load(){ try { const v = localStorage.getItem(KEY); return v ? JSON.parse(v) : mem; } catch(e){ return mem; } }
-  function save(s){ mem = s; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch(e){} }
-  function wipe(){ mem = null; try { localStorage.removeItem(KEY); } catch(e){} }
+  const mem = {};
+  function load(k){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : (mem[k] ?? null); } catch(e){ return mem[k] ?? null; } }
+  function save(k, v){ mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  function wipe(k){ delete mem[k]; try { localStorage.removeItem(k); } catch(e){} }
 
-  let state = load();
+  // ---------- tes aktif ----------
+  let T = null, Q = [], PASSAGES = {}, state = null, DURATION = 0, timerId = null;
+  function use(test){
+    T = test; PASSAGES = test.bank.PASSAGES; DURATION = test.minutes * 60000;
+    Q = L.shuffleOptions(test.bank.QUESTIONS, test.seed);
+    state = load(test.key);
+  }
+  const persist = () => save(T.key, state);
+  const fmt = ms => { const m = Math.floor(ms / 60000), s = Math.floor(ms / 1000) % 60; return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`; };
 
   // ---------- render prompt ----------
   function renderPrompt(q){
@@ -181,19 +203,59 @@
     }
     return `<div class="prompt">${esc(q.prompt)}</div>`;
   }
-
   function sectionTitle(topic){
     const qs = Q.filter(q => q.topic === topic);
-    return `${topic} <span class="muted" style="font-weight:400">· soal ${qs[0].id}–${qs[qs.length-1].id}</span>`;
+    return `${esc(topic)} <span class="muted" style="font-weight:400">· soal ${qs[0].id}–${qs[qs.length-1].id}</span>`;
   }
   function passageRange(key){
     const qs = Q.filter(q => q.passage === key);
     return `${PASSAGES[key].title} — untuk soal ${qs[0].id}–${qs[qs.length-1].id}`;
   }
 
+  // ---------- START ----------
+  const nameEl = $('#name');
+  function renderStart(){
+    show('start'); clearInterval(timerId);
+    let html = '';
+    for (const t of TESTS) {
+      const st = load(t.key);
+      const n = t.bank.QUESTIONS.length;
+      let status = `<span class="muted">${n} soal · ${t.minutes} menit</span>`, btn = `<button class="btn" data-act="start" data-t="${t.id}">Mulai ${esc(t.label.split(' · ')[0])}</button>`;
+      if (st && st.submittedAt) {
+        use(t); const r = L.score(Q, st.answers);
+        status = `<span class="chip ok">Selesai · ${r.total}/${r.max}</span>`;
+        btn = `<button class="btn secondary" data-act="result" data-t="${t.id}">Lihat hasil</button>`;
+      } else if (st && st.startedAt) {
+        const left = L.remainingMs(st.startedAt, Date.now(), t.minutes * 60000);
+        status = left > 0 ? `<span class="chip blank">Sedang dikerjakan · sisa ${fmt(left)}</span>` : `<span class="chip blank">Waktu habis</span>`;
+        btn = `<button class="btn" data-act="resume" data-t="${t.id}">${left > 0 ? 'Lanjutkan' : 'Lihat hasil'}</button>`;
+      }
+      html += `<div class="card test-card stack"><div><div class="tc-title">${esc(t.label)}</div><div class="muted" style="font-size:.92rem">${esc(t.desc)}</div></div><div>${status}</div>${btn}</div>`;
+    }
+    $('#testList').innerHTML = html;
+    syncStartButtons();
+  }
+  function syncStartButtons(){
+    const ok = nameEl.value.trim().length >= 2;
+    document.querySelectorAll('#testList [data-act="start"]').forEach(b => { b.disabled = !ok; });
+  }
+  nameEl.value = load(NAME_KEY) || (load(TESTS[0].key) || {}).name || '';
+  nameEl.addEventListener('input', () => { save(NAME_KEY, nameEl.value.trim()); syncStartButtons(); });
+  $('#testList').addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]'); if (!b || b.disabled) return;
+    const t = TESTS.find(x => x.id === +b.dataset.t); use(t);
+    if (b.dataset.act === 'start') {
+      state = { name: nameEl.value.trim(), startedAt: Date.now(), answers: {}, submittedAt: null };
+      persist(); startExam();
+    } else if (b.dataset.act === 'resume') {
+      if (L.remainingMs(state.startedAt, Date.now(), DURATION) <= 0) submit(true); else startExam();
+    } else renderResult();
+    window.scrollTo(0, 0);
+  });
+
   // ---------- EXAM ----------
   function buildExam(){
-    let html = '', lastTopic = null, lastPassage = null;
+    let html = `<div class="eyebrow" style="margin-top:8px">${esc(T.label)}</div>`, lastTopic = null, lastPassage = null;
     for (const q of Q) {
       if (q.topic !== lastTopic) { html += `<h2>${sectionTitle(q.topic)}</h2>`; lastTopic = q.topic; }
       if (q.passage && q.passage !== lastPassage) {
@@ -209,44 +271,38 @@
     html += `<div class="submit-zone card stack"><div><b>Sudah selesai?</b> <span class="muted">Cek dulu nomor yang masih kosong lewat tombol "Nomor".</span></div><button class="btn" id="btnSubmit">Kumpulkan jawaban</button></div>`;
     $('#paper').innerHTML = html;
     $('#grid').innerHTML = Q.map(q => `<a href="#q${q.id}" data-g="${q.id}">${q.id}</a>`).join('');
-    $('#paper').addEventListener('click', e => {
-      const b = e.target.closest('.opt'); if (!b) return;
-      const id = +b.dataset.q, i = +b.dataset.i;
-      if (state.answers[id] === i) delete state.answers[id]; else state.answers[id] = i;
-      save(state); paintAnswers();
-    });
-    $('#btnSubmit').addEventListener('click', confirmSubmit);
-    $('#grid').addEventListener('click', e => { if (e.target.closest('a')) toggleGrid(false); });
   }
+  $('#paper').addEventListener('click', e => {
+    if (e.target.closest('#btnSubmit')) { confirmSubmit(); return; }
+    const b = e.target.closest('.opt'); if (!b || !state || state.submittedAt) return;
+    const id = +b.dataset.q, i = +b.dataset.i;
+    if (state.answers[id] === i) delete state.answers[id]; else state.answers[id] = i;
+    persist(); paintAnswers();
+  });
+  $('#grid').addEventListener('click', e => { if (e.target.closest('a')) toggleGrid(false); });
+  $('#btnGrid').addEventListener('click', () => toggleGrid());
 
   function paintAnswers(){
-    document.querySelectorAll('#paper .opt').forEach(b => {
-      b.classList.toggle('sel', state.answers[+b.dataset.q] === +b.dataset.i);
-    });
+    document.querySelectorAll('#paper .opt').forEach(b => b.classList.toggle('sel', state.answers[+b.dataset.q] === +b.dataset.i));
     document.querySelectorAll('#grid a').forEach(a => a.classList.toggle('done', state.answers[+a.dataset.g] !== undefined));
     $('#prog').textContent = `${Object.keys(state.answers).length}/${Q.length} dijawab`;
   }
-
   function toggleGrid(force){
-    const g = $('#grid'); const show = force ?? g.classList.contains('hidden');
-    g.classList.toggle('hidden', !show); $('#btnGrid').setAttribute('aria-expanded', show);
-    $('#btnGrid').textContent = show ? 'Nomor ▴' : 'Nomor ▾';
+    const g = $('#grid'); const showIt = force ?? g.classList.contains('hidden');
+    g.classList.toggle('hidden', !showIt); $('#btnGrid').setAttribute('aria-expanded', showIt);
+    $('#btnGrid').textContent = showIt ? 'Nomor ▴' : 'Nomor ▾';
   }
-
-  let timerId = null;
   function tick(){
+    if (!state || state.submittedAt) return;
     const ms = L.remainingMs(state.startedAt, Date.now(), DURATION);
-    const m = Math.floor(ms / 60000), s = Math.floor(ms / 1000) % 60;
-    const t = $('#timer'); t.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-    t.classList.toggle('low', ms < 5 * 60000);
+    const t = $('#timer'); t.textContent = fmt(ms); t.classList.toggle('low', ms < 5 * 60000);
     if (ms <= 0) submit(true);
   }
-
   function startExam(){
-    show('exam'); buildExam(); paintAnswers();
-    tick(); timerId = setInterval(tick, 1000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && state && !state.submittedAt) tick(); });
+    show('exam'); toggleGrid(false); buildExam(); paintAnswers();
+    clearInterval(timerId); tick(); timerId = setInterval(tick, 1000);
   }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('#exam').classList.contains('hidden')) tick(); });
 
   function ask(html, yesLabel){
     return new Promise(res => {
@@ -256,7 +312,6 @@
       $('#modalYes').onclick = () => done(true); $('#modalNo').onclick = () => done(false);
     });
   }
-
   async function confirmSubmit(){
     const blank = Q.length - Object.keys(state.answers).length;
     const msg = blank > 0
@@ -264,32 +319,36 @@
       : `<b>Semua soal sudah dijawab.</b><br><span class="muted">Setelah dikumpulkan, jawaban tidak bisa diubah.</span>`;
     if (await ask(msg, 'Kumpulkan')) submit(false);
   }
-
   function submit(auto){
     if (state.submittedAt) return;
     clearInterval(timerId);
-    state.submittedAt = Date.now(); state.auto = !!auto; save(state);
+    state.submittedAt = auto ? Math.min(Date.now(), state.startedAt + DURATION) : Date.now();
+    state.auto = !!auto; persist();
     renderResult(); window.scrollTo(0, 0);
   }
 
   // ---------- RESULT ----------
   function level(p){ return p >= 80 ? ['l3','Kuat'] : p >= 50 ? ['l2','Cukup'] : ['l1','Perlu latihan']; }
   function barColor(p){ return p >= 80 ? 'var(--ok)' : p >= 50 ? '#c9a94a' : 'var(--bad)'; }
+  const FILTER_LABEL = { all: 'Semua soal', wrong: 'Soal yang salah', blank: 'Soal yang kosong', correct: 'Soal yang benar' };
 
   function renderResult(){
     show('result');
     const r = L.score(Q, state.answers);
-    const used = Math.round(((state.submittedAt - state.startedAt) / 60000));
+    const used = Math.max(1, Math.round((state.submittedAt - state.startedAt) / 60000));
     const weak = r.bySubtopic.filter(s => s.pct < 50);
-    let html = `
-      <div class="eyebrow">Hasil Tes Diagnostik</div>
+    const date = new Date(state.submittedAt).toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' });
+    $('#result').innerHTML = `
+      <button class="back no-print" id="btnBack">← Daftar tes</button>
+      <div class="eyebrow">Hasil ${esc(T.label)}</div>
       <h1>${esc(state.name)}</h1>
+      <p class="muted print-only" style="margin-top:0">Dikerjakan ${esc(date)}</p>
       <div class="card">
         <div class="score"><span class="big">${r.total}</span><span class="muted">/ ${r.max} poin</span></div>
         <div class="chips">
           <span class="chip ok">Benar ${r.correct}</span><span class="chip bad">Salah ${r.wrong}</span><span class="chip blank">Kosong ${r.blank}</span>
         </div>
-        <p class="muted" style="margin:.8em 0 0;font-size:.9rem">${state.auto ? 'Waktu habis, jawaban dikumpulkan otomatis.' : `Selesai dalam ±${Math.min(used,60)} menit.`}</p>
+        <p class="muted" style="margin:.8em 0 0;font-size:.9rem">${state.auto ? 'Waktu habis, jawaban dikumpulkan otomatis.' : `Selesai dalam ±${Math.min(used, T.minutes)} dari ${T.minutes} menit.`}</p>
       </div>
 
       <h2>Per topik (sesuai kisi-kisi lomba)</h2>
@@ -305,40 +364,49 @@
       r.bySubtopic.map(s => { const [c, t] = level(s.pct); return `<tr><td>${esc(s.name)}</td><td class="n">${s.correct}/${s.n}</td><td><span class="lvl ${c}">${t}</span></td></tr>`; }).join('') +
       `</tbody></table></div>
 
-      <div class="stack" style="margin-top:18px">
-        <button class="btn wa" id="btnWa">Kirim hasil ke WhatsApp</button>
+      <div class="actions no-print">
+        <button class="btn wa" id="btnWa">Kirim ringkasan ke WhatsApp</button>
+        <button class="btn secondary" id="btnPdf">Simpan sebagai PDF</button>
+        <p class="muted" style="font-size:.85rem;margin:0">PDF berisi ringkasan di atas dan pembahasan sesuai filter yang sedang dipilih di bawah. Kalau tombol PDF tidak bereaksi, buka link ini di Chrome (bukan dari dalam aplikasi WhatsApp).</p>
       </div>
 
-      <h2>Pembahasan & kunci jawaban</h2>
-      <div class="filters" id="filters">
+      <h2 id="reviewTitle">Pembahasan & kunci jawaban</h2>
+      <div class="filters no-print" id="filters">
         <button data-f="all" class="on">Semua (${Q.length})</button>
         <button data-f="wrong">Salah (${r.wrong})</button>
         <button data-f="blank">Kosong (${r.blank})</button>
         <button data-f="correct">Benar (${r.correct})</button>
       </div>
       <div id="review"></div>
-      <div class="stack" style="margin-top:28px">
-        <button class="btn secondary" id="btnReset">Hapus hasil & mulai ulang</button>
+      <div class="stack no-print" style="margin-top:28px">
+        <button class="btn secondary" id="btnReset">Hapus hasil ${esc(T.label.split(' · ')[0])} & mulai ulang</button>
       </div>`;
-    $('#result').innerHTML = html;
     renderReview('all');
     $('#filters').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       document.querySelectorAll('#filters button').forEach(x => x.classList.toggle('on', x === b));
       renderReview(b.dataset.f);
     });
+    $('#btnBack').addEventListener('click', () => { renderStart(); window.scrollTo(0, 0); });
     $('#btnWa').addEventListener('click', () => {
-      window.open('https://wa.me/?text=' + encodeURIComponent(L.waSummary(state.name, r)), '_blank');
+      window.open('https://wa.me/?text=' + encodeURIComponent(L.waSummary(state.name, r, T.label)), '_blank');
+    });
+    $('#btnPdf').addEventListener('click', () => {
+      const old = document.title;
+      document.title = `Hasil ${T.label.split(' · ')[0]} - ${state.name}`.replace(/[^\w\s.-]/g, '');
+      window.print();
+      setTimeout(() => { document.title = old; }, 1000);
     });
     $('#btnReset').addEventListener('click', async () => {
-      if (await ask('<b>Hapus hasil tes ini?</b><br><span class="muted">Skor dan jawaban akan hilang dari HP ini. Kirim ke WhatsApp dulu kalau ingin disimpan.</span>', 'Hapus')) {
-        wipe(); location.reload();
+      if (await ask(`<b>Hapus hasil ${esc(T.label)}?</b><br><span class="muted">Skor dan jawaban tes ini akan hilang dari HP ini. Tes lain tidak terpengaruh. Simpan PDF atau kirim ke WhatsApp dulu kalau ingin disimpan.</span>`, 'Hapus')) {
+        wipe(T.key); renderStart(); window.scrollTo(0, 0);
       }
     });
   }
 
   function renderReview(filter){
     const labels = { correct: 'Benar', wrong: 'Salah', blank: 'Kosong' };
+    $('#reviewTitle').textContent = `Pembahasan & kunci jawaban — ${FILTER_LABEL[filter]}`;
     let html = '', lastPassage = null;
     for (const q of Q) {
       const st = L.statusOf(q, state.answers);
@@ -365,23 +433,8 @@
     $('#review').innerHTML = html || '<p class="muted">Tidak ada soal di kategori ini.</p>';
   }
 
-  // ---------- routing ----------
   function show(id){ ['start','exam','result'].forEach(s => $('#'+s).classList.toggle('hidden', s !== id)); }
-
-  const nameEl = $('#name');
-  nameEl.addEventListener('input', () => { $('#btnStart').disabled = nameEl.value.trim().length < 2; });
-  $('#btnStart').addEventListener('click', () => {
-    state = { name: nameEl.value.trim(), startedAt: Date.now(), answers: {}, submittedAt: null };
-    save(state); startExam(); window.scrollTo(0, 0);
-  });
-  $('#btnResume').addEventListener('click', () => { startExam(); });
-  $('#btnGrid').addEventListener('click', () => toggleGrid());
-
-  if (state && state.submittedAt) renderResult();
-  else if (state && state.startedAt) {
-    if (L.remainingMs(state.startedAt, Date.now(), DURATION) <= 0) { state.submittedAt = state.startedAt + DURATION; state.auto = true; save(state); renderResult(); }
-    else { nameEl.value = state.name; $('#btnStart').classList.add('hidden'); $('#btnResume').classList.remove('hidden'); nameEl.disabled = true; }
-  }
+  renderStart();
 })();
 </script>
 </body>
