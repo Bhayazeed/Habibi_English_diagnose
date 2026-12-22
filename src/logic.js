@@ -65,11 +65,19 @@
     return lines.join('\n');
   }
 
+  // Percobaan ulang memakai seed lain supaya urutan opsi berubah (percobaan 0 = seed asli).
+  function attemptSeed(seed, attempt) { return attempt ? (seed + attempt * 7919) >>> 0 : seed; }
+
+  function summarize(r, st) {
+    return { attempt: st.attempt || 0, name: st.name, startedAt: st.startedAt, submittedAt: st.submittedAt, auto: !!st.auto,
+      total: r.total, max: r.max, correct: r.correct, wrong: r.wrong, blank: r.blank };
+  }
+
   function remainingMs(startedAt, now, durationMs) {
     return Math.max(0, startedAt + durationMs - now);
   }
 
-  const api = { POINTS, shuffleOptions, score, statusOf, waSummary, remainingMs };
+  const api = { POINTS, shuffleOptions, score, statusOf, waSummary, remainingMs, attemptSeed, summarize };
   if (typeof module !== 'undefined') module.exports = api;
   if (typeof window !== 'undefined') root.QLOGIC = api;
 })(typeof window !== 'undefined' ? window : globalThis);

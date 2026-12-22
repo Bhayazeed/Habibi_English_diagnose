@@ -65,3 +65,18 @@ test('remainingMs tidak negatif', () => {
   assert.strictEqual(L.remainingMs(0, 10_000, 5_000), 0);
   assert.strictEqual(L.remainingMs(1000, 2000, 5000), 4000);
 });
+
+test('attemptSeed: percobaan 0 = seed asli, percobaan lain beda urutan opsi tapi kunci tetap benar', () => {
+  assert.strictEqual(L.attemptSeed(SEED, 0), SEED);
+  assert.notStrictEqual(L.attemptSeed(SEED, 1), SEED);
+  const a = L.shuffleOptions(QUESTIONS, L.attemptSeed(SEED, 1));
+  QUESTIONS.forEach((q, i) => assert.strictEqual(a[i].options[a[i].answer], q.options[q.answer]));
+  const b = L.shuffleOptions(QUESTIONS, L.attemptSeed(SEED, 0));
+  assert.ok(a.some((q, i) => q.answer !== b[i].answer), 'urutan opsi harus berubah');
+});
+
+test('summarize: ringkasan percobaan untuk riwayat', () => {
+  const ans = {}; Q.forEach(q => { ans[q.id] = q.answer; });
+  const s = L.summarize(L.score(Q, ans), { name: 'Habibi', startedAt: 1, submittedAt: 2, attempt: 0, auto: false });
+  assert.deepStrictEqual(s, { attempt: 0, name: 'Habibi', startedAt: 1, submittedAt: 2, auto: false, total: 240, max: 240, correct: 60, wrong: 0, blank: 0 });
+});

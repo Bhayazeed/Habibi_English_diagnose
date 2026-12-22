@@ -99,6 +99,9 @@
   .expl b{color:var(--accent)}
   details.ptx summary{cursor:pointer;color:#7a5d12;font-size:.85rem;margin-top:8px}
   .test-card{margin-top:14px}
+  .result-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px}
+  .result-top .back{padding:0}
+  .retry-link{background:none;border:1.5px solid var(--accent);color:var(--accent);border-radius:999px;padding:6px 14px;font-weight:650;font-size:.9rem}
   .totext{float:right;font-size:.8rem;color:#7a5d12;text-decoration:none;font-weight:600}
   .passage{scroll-margin-top:60px}
   .tc-title{font-weight:750;font-size:1.05rem}
@@ -1141,11 +1144,19 @@ if (typeof window !== 'undefined') window.QBANK4 = api;
     return lines.join('\n');
   }
 
+  // Percobaan ulang memakai seed lain supaya urutan opsi berubah (percobaan 0 = seed asli).
+  function attemptSeed(seed, attempt) { return attempt ? (seed + attempt * 7919) >>> 0 : seed; }
+
+  function summarize(r, st) {
+    return { attempt: st.attempt || 0, name: st.name, startedAt: st.startedAt, submittedAt: st.submittedAt, auto: !!st.auto,
+      total: r.total, max: r.max, correct: r.correct, wrong: r.wrong, blank: r.blank };
+  }
+
   function remainingMs(startedAt, now, durationMs) {
     return Math.max(0, startedAt + durationMs - now);
   }
 
-  const api = { POINTS, shuffleOptions, score, statusOf, waSummary, remainingMs };
+  const api = { POINTS, shuffleOptions, score, statusOf, waSummary, remainingMs, attemptSeed, summarize };
   if (typeof module !== 'undefined') module.exports = api;
   if (typeof window !== 'undefined') root.QLOGIC = api;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -1293,10 +1304,16 @@ if (typeof window !== 'undefined') window.QBANK4 = api;
   let T = null, Q = [], PASSAGES = {}, state = null, DURATION = 0, timerId = null;
   function use(test){
     T = test; PASSAGES = test.bank.PASSAGES; DURATION = test.minutes * 60000;
-    Q = L.shuffleOptions(test.bank.QUESTIONS, test.seed);
     state = load(test.key);
+    reshuffle();
   }
+  // Tiap percobaan memakai urutan opsi berbeda (percobaan pertama = urutan asli).
+  function reshuffle(){ Q = L.shuffleOptions(T.bank.QUESTIONS, L.attemptSeed(T.seed, (state && state.attempt) || 0)); }
   const persist = () => save(T.key, state);
+  const histKey = t => t.key + '.history';
+  const loadHist = t => load(histKey(t)) || [];
+  const attemptNo = st => ((st && st.attempt) || 0) + 1;
+  const shortDate = ms => new Date(ms).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const fmt = ms => { const m = Math.floor(ms / 60000), s = Math.floor(ms / 1000) % 60; return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`; };
 
   // ---------- render prompt ----------
@@ -1326,16 +1343,18 @@ if (typeof window !== 'undefined') window.QBANK4 = api;
       const st = load(t.key);
       const n = t.bank.QUESTIONS.length;
       let status = `<span class="muted">${n} soal · ${t.practice ? 'tanpa batas waktu' : t.minutes + ' menit'}</span>`, btn = `<button class="btn" data-act="start" data-t="${t.id}">Mulai ${esc(t.label.split(' · ')[0])}</button>`;
+      const hist = loadHist(t);
+      const tries = hist.length ? ` <span class="muted" style="font-size:.85rem">· percobaan ke-${attemptNo(st)}</span>` : '';
       if (st && st.submittedAt) {
         use(t); const r = L.score(Q, st.answers);
-        status = `<span class="chip ok">Selesai · ${r.total}/${r.max}</span>`;
-        btn = `<button class="btn secondary" data-act="result" data-t="${t.id}">Lihat hasil</button>`;
+        status = `<span class="chip ok">Selesai · ${r.total}/${r.max}</span>${tries}`;
+        btn = `<div class="row"><button class="btn secondary" data-act="result" data-t="${t.id}">Lihat hasil</button><button class="btn" data-act="retry" data-t="${t.id}">Ulangi tes</button></div>`;
       } else if (st && st.startedAt && t.practice) {
-        status = `<span class="chip blank">Sedang dikerjakan · ${Object.keys(st.answers).length}/${n} dijawab</span>`;
+        status = `<span class="chip blank">Sedang dikerjakan · ${Object.keys(st.answers).length}/${n} dijawab</span>${tries}`;
         btn = `<button class="btn" data-act="resume" data-t="${t.id}">Lanjutkan</button>`;
       } else if (st && st.startedAt) {
         const left = L.remainingMs(st.startedAt, Date.now(), t.minutes * 60000);
-        status = left > 0 ? `<span class="chip blank">Sedang dikerjakan · sisa ${fmt(left)}</span>` : `<span class="chip blank">Waktu habis</span>`;
+        status = (left > 0 ? `<span class="chip blank">Sedang dikerjakan · sisa ${fmt(left)}</span>` : `<span class="chip blank">Waktu habis</span>`) + tries;
         btn = `<button class="btn" data-act="resume" data-t="${t.id}">${left > 0 ? 'Lanjutkan' : 'Lihat hasil'}</button>`;
       }
       html += `<div class="card test-card stack"><div><div class="tc-title">${esc(t.label)}</div><div class="muted" style="font-size:.92rem">${esc(t.desc)}</div></div><div>${status}</div>${btn}</div>`;
@@ -1353,8 +1372,10 @@ if (typeof window !== 'undefined') window.QBANK4 = api;
     const b = e.target.closest('button[data-act]'); if (!b || b.disabled) return;
     const t = TESTS.find(x => x.id === +b.dataset.t); use(t);
     if (b.dataset.act === 'start') {
-      state = { name: nameEl.value.trim(), startedAt: Date.now(), answers: {}, submittedAt: null };
-      persist(); startExam();
+      state = { name: nameEl.value.trim(), startedAt: Date.now(), answers: {}, submittedAt: null, attempt: 0 };
+      reshuffle(); persist(); startExam();
+    } else if (b.dataset.act === 'retry') {
+      retryTest(); return;
     } else if (b.dataset.act === 'resume') {
       if (!T.practice && L.remainingMs(state.startedAt, Date.now(), DURATION) <= 0) submit(true); else startExam();
     } else renderResult();
@@ -1363,7 +1384,7 @@ if (typeof window !== 'undefined') window.QBANK4 = api;
 
   // ---------- EXAM ----------
   function buildExam(){
-    let html = `<div class="eyebrow" style="margin-top:8px">${esc(T.label)}</div>` +
+    let html = `<div class="eyebrow" style="margin-top:8px">${esc(T.label)}${state.attempt ? ` · Percobaan ke-${attemptNo(state)}` : ''}</div>` +
       (T.practice ? `<p class="muted" style="margin:.4em 0 0">Pilih jawaban, lalu baca pembahasannya sebelum lanjut ke soal berikutnya. Jawaban terkunci setelah dipilih.</p>` : ''), lastTopic = null, lastPassage = null;
     for (const q of Q) {
       if (q.topic !== lastTopic) { html += `<h2>${sectionTitle(q.topic)}</h2>`; lastTopic = q.topic; }
@@ -1455,6 +1476,29 @@ if (typeof window !== 'undefined') window.QBANK4 = api;
     renderResult(); window.scrollTo(0, 0);
   }
 
+  // ---------- RETRY ----------
+  async function retryTest(){
+    const r = L.score(Q, state.answers);
+    const next = attemptNo(state) + 1;
+    const ok = await ask(`<b>Mulai percobaan ke-${next} untuk ${esc(T.label)}?</b><br><span class="muted">Skor sekarang (${r.total}/${r.max}) tetap tersimpan di riwayat. Soalnya sama, tapi urutan pilihan jawaban diacak ulang.</span>`, 'Mulai');
+    if (!ok) return;
+    const hist = loadHist(T); hist.push(L.summarize(r, state)); save(histKey(T), hist);
+    state = { name: nameEl.value.trim() || state.name, startedAt: Date.now(), answers: {}, submittedAt: null, attempt: (state.attempt || 0) + 1 };
+    reshuffle(); persist(); startExam(); window.scrollTo(0, 0);
+  }
+
+  function historyHtml(r){
+    const hist = loadHist(T);
+    if (!hist.length) return '';
+    const rows = hist.map(h => ({ ...h, current: false })).concat([{ attempt: state.attempt || 0, submittedAt: state.submittedAt, total: r.total, max: r.max, correct: r.correct, wrong: r.wrong, blank: r.blank, current: true }]);
+    return `<h2>Riwayat percobaan</h2>
+      <div class="card" style="padding:4px 12px"><table>
+        <thead><tr><th>Percobaan</th><th style="text-align:right">Skor</th><th style="text-align:right">B / S / K</th></tr></thead><tbody>` +
+      rows.map(h => `<tr${h.current ? ' style="font-weight:700"' : ''}><td>Ke-${h.attempt + 1}${h.current ? ' (ini)' : ''}<div class="muted" style="font-size:.78rem;font-weight:400">${esc(shortDate(h.submittedAt))}</div></td><td class="n">${h.total}/${h.max}</td><td class="n">${h.correct} / ${h.wrong} / ${h.blank}</td></tr>`).join('') +
+      `</tbody></table></div>
+      <p class="muted" style="font-size:.85rem">Catatan: soal percobaan ulang sama dengan sebelumnya, jadi skor biasanya naik karena sudah pernah melihat kunci. Kenaikan skor di sini lebih menunjukkan ingatan daripada kemampuan baru. Yang lebih penting: apakah materi yang dulu salah sekarang benar.</p>`;
+  }
+
   // ---------- RESULT ----------
   function level(p){ return p >= 80 ? ['l3','Kuat'] : p >= 50 ? ['l2','Cukup'] : ['l1','Perlu latihan']; }
   function barColor(p){ return p >= 80 ? 'var(--ok)' : p >= 50 ? '#c9a94a' : 'var(--bad)'; }
@@ -1467,9 +1511,9 @@ if (typeof window !== 'undefined') window.QBANK4 = api;
     const weak = r.bySubtopic.filter(s => s.pct < 50);
     const date = new Date(state.submittedAt).toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' });
     $('#result').innerHTML = `
-      <button class="back no-print" id="btnBack">← Daftar tes</button>
+      <div class="result-top no-print"><button class="back" id="btnBack">← Daftar tes</button><button class="retry-link" id="btnRetry">↻ Ulangi tes</button></div>
       <div class="eyebrow">Hasil ${esc(T.label)}</div>
-      <h1>${esc(state.name)}</h1>
+      <h1>${esc(state.name)}${state.attempt || loadHist(T).length ? ` <span class="muted" style="font-size:1rem;font-weight:500">· percobaan ke-${attemptNo(state)}</span>` : ''}</h1>
       <p class="muted print-only" style="margin-top:0">Dikerjakan ${esc(date)}</p>
       <div class="card">
         <div class="score"><span class="big">${r.total}</span><span class="muted">/ ${r.max} poin</span></div>
@@ -1479,6 +1523,7 @@ if (typeof window !== 'undefined') window.QBANK4 = api;
         <p class="muted" style="margin:.8em 0 0;font-size:.9rem">${T.practice ? 'Latihan tanpa batas waktu.' : state.auto ? 'Waktu habis, jawaban dikumpulkan otomatis.' : `Selesai dalam ±${Math.min(used, T.minutes)} dari ${T.minutes} menit.`}</p>
       </div>
 
+      ${historyHtml(r)}
       <h2>${T.topicHeading || (T.practice ? 'Per materi' : 'Per topik (sesuai kisi-kisi lomba)')}</h2>
       <div class="card">` +
       r.byTopic.map(t => `<div class="tbar"><div class="lbl"><span>${esc(t.topic)}</span><span class="muted">${t.correct}/${t.n} · ${t.pct}%</span></div>
@@ -1507,7 +1552,7 @@ if (typeof window !== 'undefined') window.QBANK4 = api;
       </div>
       <div id="review"></div>
       <div class="stack no-print" style="margin-top:28px">
-        <button class="btn secondary" id="btnReset">Hapus hasil ${esc(T.label.split(' · ')[0])} & mulai ulang</button>
+        <button class="btn secondary" id="btnReset">Hapus semua hasil & riwayat ${esc(T.label.split(' · ')[0])}</button>
       </div>`;
     renderReview('all');
     $('#filters').addEventListener('click', e => {
@@ -1516,13 +1561,14 @@ if (typeof window !== 'undefined') window.QBANK4 = api;
       renderReview(b.dataset.f);
     });
     $('#btnBack').addEventListener('click', () => { renderStart(); window.scrollTo(0, 0); });
+    $('#btnRetry').addEventListener('click', retryTest);
     $('#btnWa').addEventListener('click', () => {
       window.open('https://wa.me/?text=' + encodeURIComponent(L.waSummary(state.name, r, T.label)), '_blank');
     });
     $('#btnPdf').addEventListener('click', () => downloadPdf(r));
     $('#btnReset').addEventListener('click', async () => {
-      if (await ask(`<b>Hapus hasil ${esc(T.label)}?</b><br><span class="muted">Skor dan jawaban tes ini akan hilang dari HP ini. Tes lain tidak terpengaruh. Simpan PDF atau kirim ke WhatsApp dulu kalau ingin disimpan.</span>`, 'Hapus')) {
-        wipe(T.key); renderStart(); window.scrollTo(0, 0);
+      if (await ask(`<b>Hapus hasil ${esc(T.label)}?</b><br><span class="muted">Skor, jawaban, dan seluruh riwayat percobaan tes ini akan hilang dari HP ini. Tes lain tidak terpengaruh. Simpan PDF atau kirim ke WhatsApp dulu kalau ingin disimpan.</span>`, 'Hapus')) {
+        wipe(T.key); wipe(histKey(T)); renderStart(); window.scrollTo(0, 0);
       }
     });
   }
@@ -1546,7 +1592,7 @@ if (typeof window !== 'undefined') window.QBANK4 = api;
       const jsPDF = await loadJsPdf();
       const doc = window.QPDF.buildResultPdf(jsPDF, {
         testLabel: T.label, name: state.name, result: r, questions: Q, answers: state.answers, passages: PASSAGES,
-        dateText: new Date(state.submittedAt).toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' }),
+        dateText: new Date(state.submittedAt).toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' }) + ` (percobaan ke-${attemptNo(state)})`,
         filter: curFilter, filterLabel: FILTER_LABEL[curFilter],
         topicHeading: T.topicHeading || (T.practice ? 'Per materi' : 'Per topik'),
         subHeading: (T.subHeading || (T.practice ? 'Rincian per sub-materi' : 'Rincian per materi')) + ' (terlemah di atas)',
