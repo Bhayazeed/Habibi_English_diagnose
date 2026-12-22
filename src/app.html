@@ -99,6 +99,8 @@
   .expl b{color:var(--accent)}
   details.ptx summary{cursor:pointer;color:#7a5d12;font-size:.85rem;margin-top:8px}
   .test-card{margin-top:14px}
+  .totext{float:right;font-size:.8rem;color:#7a5d12;text-decoration:none;font-weight:600}
+  .passage{scroll-margin-top:60px}
   .tc-title{font-weight:750;font-size:1.05rem}
   .back{background:none;border:0;color:var(--accent-2);font-weight:650;padding:0 0 12px}
   .actions{display:grid;gap:10px;margin-top:18px}
@@ -123,7 +125,7 @@
 <section id="start" class="wrap">
   <div class="eyebrow">Persiapan OSP 2027 · Bahasa Inggris SMP</div>
   <h1>Tes Diagnostik Bahasa Inggris</h1>
-  <p class="muted">Kerjakan sendiri tanpa kamus, penerjemah, atau bantuan orang lain, supaya hasilnya jujur. Skor seperti lomba: <b>benar +4</b>, <b>salah −1</b>, <b>kosong 0</b>. Tekan lagi pilihan yang sudah dipilih untuk mengosongkannya. Jawaban tersimpan otomatis; kalau halaman tertutup, buka lagi link ini untuk melanjutkan.</p>
+  <p class="muted">Kerjakan sendiri tanpa kamus, penerjemah, atau bantuan orang lain, supaya hasilnya jujur. Skor seperti lomba: <b>benar +4</b>, <b>salah −1</b>, <b>kosong 0</b>. Di mode tes, tekan lagi pilihan yang sudah dipilih untuk mengosongkannya. Jawaban tersimpan otomatis; kalau halaman tertutup, buka lagi link ini untuk melanjutkan.</p>
   <div class="card stack">
     <label for="name"><b>Nama</b></label>
     <input id="name" type="text" autocomplete="name" placeholder="Tulis namamu">
@@ -162,7 +164,16 @@
 /*__QUESTIONS2__*/
 </script>
 <script>
+/*__QUESTIONS3__*/
+</script>
+<script>
+/*__QUESTIONS4__*/
+</script>
+<script>
 /*__LOGIC__*/
+</script>
+<script>
+/*__PDF__*/
 </script>
 <script>
 (function(){
@@ -172,6 +183,10 @@
       key: 'tesDiagnostikBI.v1', seed: 20270132, minutes: 60 },
     { id: 2, label: 'Tes 2 · Lanjutan (setara TOEFL)', desc: 'Struktur dan bacaan setara TOEFL ITP / olimpiade SMP tingkat atas.', bank: window.QBANK2,
       key: 'tesDiagnostikBI.t2.v1', seed: 20270294, minutes: 60 },
+    { id: 3, label: 'Latihan · Struktur Lanjutan', desc: '50 soal untuk 5 materi terlemah di Tes 2. Tanpa batas waktu; kunci dan pembahasan langsung muncul setelah menjawab.', bank: window.QBANK3,
+      key: 'tesDiagnostikBI.l1.v1', seed: window.QBANK3 && window.QBANK3.SEED, minutes: 0, practice: true },
+    { id: 4, label: 'Tes Reading · Teks Panjang', desc: '4 teks panjang (cerita, berita, teks ilmiah, biografi), 6 soal per teks. Melatih kecepatan dan ketelitian membaca.', bank: window.QBANK4,
+      key: 'tesDiagnostikBI.r1.v1', seed: window.QBANK4 && window.QBANK4.SEED, minutes: 30, topicHeading: 'Per jenis teks', subHeading: 'Rincian per jenis soal' },
   ].filter(t => t.bank);
   const NAME_KEY = 'tesDiagnostikBI.name';
   const LET = ['A','B','C','D'];
@@ -220,11 +235,14 @@
     for (const t of TESTS) {
       const st = load(t.key);
       const n = t.bank.QUESTIONS.length;
-      let status = `<span class="muted">${n} soal · ${t.minutes} menit</span>`, btn = `<button class="btn" data-act="start" data-t="${t.id}">Mulai ${esc(t.label.split(' · ')[0])}</button>`;
+      let status = `<span class="muted">${n} soal · ${t.practice ? 'tanpa batas waktu' : t.minutes + ' menit'}</span>`, btn = `<button class="btn" data-act="start" data-t="${t.id}">Mulai ${esc(t.label.split(' · ')[0])}</button>`;
       if (st && st.submittedAt) {
         use(t); const r = L.score(Q, st.answers);
         status = `<span class="chip ok">Selesai · ${r.total}/${r.max}</span>`;
         btn = `<button class="btn secondary" data-act="result" data-t="${t.id}">Lihat hasil</button>`;
+      } else if (st && st.startedAt && t.practice) {
+        status = `<span class="chip blank">Sedang dikerjakan · ${Object.keys(st.answers).length}/${n} dijawab</span>`;
+        btn = `<button class="btn" data-act="resume" data-t="${t.id}">Lanjutkan</button>`;
       } else if (st && st.startedAt) {
         const left = L.remainingMs(st.startedAt, Date.now(), t.minutes * 60000);
         status = left > 0 ? `<span class="chip blank">Sedang dikerjakan · sisa ${fmt(left)}</span>` : `<span class="chip blank">Waktu habis</span>`;
@@ -248,27 +266,28 @@
       state = { name: nameEl.value.trim(), startedAt: Date.now(), answers: {}, submittedAt: null };
       persist(); startExam();
     } else if (b.dataset.act === 'resume') {
-      if (L.remainingMs(state.startedAt, Date.now(), DURATION) <= 0) submit(true); else startExam();
+      if (!T.practice && L.remainingMs(state.startedAt, Date.now(), DURATION) <= 0) submit(true); else startExam();
     } else renderResult();
     window.scrollTo(0, 0);
   });
 
   // ---------- EXAM ----------
   function buildExam(){
-    let html = `<div class="eyebrow" style="margin-top:8px">${esc(T.label)}</div>`, lastTopic = null, lastPassage = null;
+    let html = `<div class="eyebrow" style="margin-top:8px">${esc(T.label)}</div>` +
+      (T.practice ? `<p class="muted" style="margin:.4em 0 0">Pilih jawaban, lalu baca pembahasannya sebelum lanjut ke soal berikutnya. Jawaban terkunci setelah dipilih.</p>` : ''), lastTopic = null, lastPassage = null;
     for (const q of Q) {
       if (q.topic !== lastTopic) { html += `<h2>${sectionTitle(q.topic)}</h2>`; lastTopic = q.topic; }
       if (q.passage && q.passage !== lastPassage) {
-        html += `<div class="passage"><div class="pt">${esc(passageRange(q.passage))}</div>${esc(PASSAGES[q.passage].text)}</div>`;
+        html += `<div class="passage" id="p-${q.passage}"><div class="pt">${esc(passageRange(q.passage))}</div>${esc(PASSAGES[q.passage].text)}</div>`;
         lastPassage = q.passage;
       }
       const row = q.fixedOrder;
-      html += `<article class="q" id="q${q.id}"><div><span class="num">${q.id}.</span></div>${renderPrompt(q)}
+      html += `<article class="q" id="q${q.id}"><div><span class="num">${q.id}.</span>${q.passage ? `<a class="totext" href="#p-${q.passage}">↑ Baca teks lagi</a>` : ''}</div>${renderPrompt(q)}
         <div class="${row ? 'opt-row' : 'opts'}">` +
         q.options.map((o, i) => `<button type="button" class="opt" data-q="${q.id}" data-i="${i}"><span class="L">${LET[i]}</span>${row ? '' : `<span>${esc(o)}</span>`}</button>`).join('') +
         `</div></article>`;
     }
-    html += `<div class="submit-zone card stack"><div><b>Sudah selesai?</b> <span class="muted">Cek dulu nomor yang masih kosong lewat tombol "Nomor".</span></div><button class="btn" id="btnSubmit">Kumpulkan jawaban</button></div>`;
+    html += `<div class="submit-zone card stack"><div><b>Sudah selesai?</b> <span class="muted">Cek dulu nomor yang masih kosong lewat tombol "Nomor".</span></div><button class="btn" id="btnSubmit">${T.practice ? 'Selesai & lihat rekap' : 'Kumpulkan jawaban'}</button></div>`;
     $('#paper').innerHTML = html;
     $('#grid').innerHTML = Q.map(q => `<a href="#q${q.id}" data-g="${q.id}">${q.id}</a>`).join('');
   }
@@ -276,7 +295,8 @@
     if (e.target.closest('#btnSubmit')) { confirmSubmit(); return; }
     const b = e.target.closest('.opt'); if (!b || !state || state.submittedAt) return;
     const id = +b.dataset.q, i = +b.dataset.i;
-    if (state.answers[id] === i) delete state.answers[id]; else state.answers[id] = i;
+    if (T.practice) { if (state.answers[id] !== undefined) return; state.answers[id] = i; }
+    else if (state.answers[id] === i) delete state.answers[id]; else state.answers[id] = i;
     persist(); paintAnswers();
   });
   $('#grid').addEventListener('click', e => { if (e.target.closest('a')) toggleGrid(false); });
@@ -286,6 +306,20 @@
     document.querySelectorAll('#paper .opt').forEach(b => b.classList.toggle('sel', state.answers[+b.dataset.q] === +b.dataset.i));
     document.querySelectorAll('#grid a').forEach(a => a.classList.toggle('done', state.answers[+a.dataset.g] !== undefined));
     $('#prog').textContent = `${Object.keys(state.answers).length}/${Q.length} dijawab`;
+    if (T.practice) Q.forEach(q => { if (state.answers[q.id] !== undefined) revealFeedback(q); });
+  }
+  function revealFeedback(q){
+    const art = document.getElementById('q' + q.id);
+    if (!art || art.classList.contains('rv')) return;
+    const picked = state.answers[q.id], ok = picked === q.answer;
+    art.classList.add('rv');
+    art.querySelectorAll('.opt').forEach(b => {
+      const i = +b.dataset.i;
+      b.classList.remove('sel');
+      if (i === q.answer) b.classList.add('right'); else if (i === picked) b.classList.add('picked-wrong');
+    });
+    art.insertAdjacentHTML('afterbegin', `<span class="badge ${ok ? 'correct' : 'wrong'}">${ok ? 'Benar' : 'Salah'}</span>`);
+    art.insertAdjacentHTML('beforeend', `<div class="expl"><b>Kunci: ${LET[q.answer]}.</b> ${esc(q.explanation)}</div>`);
   }
   function toggleGrid(force){
     const g = $('#grid'); const showIt = force ?? g.classList.contains('hidden');
@@ -293,14 +327,16 @@
     $('#btnGrid').textContent = showIt ? 'Nomor ▴' : 'Nomor ▾';
   }
   function tick(){
-    if (!state || state.submittedAt) return;
+    if (!state || state.submittedAt || T.practice) return;
     const ms = L.remainingMs(state.startedAt, Date.now(), DURATION);
     const t = $('#timer'); t.textContent = fmt(ms); t.classList.toggle('low', ms < 5 * 60000);
     if (ms <= 0) submit(true);
   }
   function startExam(){
     show('exam'); toggleGrid(false); buildExam(); paintAnswers();
-    clearInterval(timerId); tick(); timerId = setInterval(tick, 1000);
+    clearInterval(timerId);
+    if (T.practice) { const t = $('#timer'); t.textContent = 'Latihan'; t.classList.remove('low'); }
+    else { tick(); timerId = setInterval(tick, 1000); }
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('#exam').classList.contains('hidden')) tick(); });
 
@@ -314,7 +350,9 @@
   }
   async function confirmSubmit(){
     const blank = Q.length - Object.keys(state.answers).length;
-    const msg = blank > 0
+    const msg = T.practice
+      ? (blank > 0 ? `<b>Masih ada ${blank} soal yang belum dikerjakan.</b><br><span class="muted">Yakin mau selesai dan melihat rekap sekarang?</span>` : `<b>Semua soal sudah dikerjakan.</b><br><span class="muted">Lihat rekap per materi?</span>`)
+      : blank > 0
       ? `<b>Masih ada ${blank} soal kosong.</b><br><span class="muted">Ingat, soal kosong bernilai 0 dan salah bernilai −1. Yakin mau dikumpulkan sekarang?</span>`
       : `<b>Semua soal sudah dijawab.</b><br><span class="muted">Setelah dikumpulkan, jawaban tidak bisa diubah.</span>`;
     if (await ask(msg, 'Kumpulkan')) submit(false);
@@ -348,16 +386,16 @@
         <div class="chips">
           <span class="chip ok">Benar ${r.correct}</span><span class="chip bad">Salah ${r.wrong}</span><span class="chip blank">Kosong ${r.blank}</span>
         </div>
-        <p class="muted" style="margin:.8em 0 0;font-size:.9rem">${state.auto ? 'Waktu habis, jawaban dikumpulkan otomatis.' : `Selesai dalam ±${Math.min(used, T.minutes)} dari ${T.minutes} menit.`}</p>
+        <p class="muted" style="margin:.8em 0 0;font-size:.9rem">${T.practice ? 'Latihan tanpa batas waktu.' : state.auto ? 'Waktu habis, jawaban dikumpulkan otomatis.' : `Selesai dalam ±${Math.min(used, T.minutes)} dari ${T.minutes} menit.`}</p>
       </div>
 
-      <h2>Per topik (sesuai kisi-kisi lomba)</h2>
+      <h2>${T.topicHeading || (T.practice ? 'Per materi' : 'Per topik (sesuai kisi-kisi lomba)')}</h2>
       <div class="card">` +
       r.byTopic.map(t => `<div class="tbar"><div class="lbl"><span>${esc(t.topic)}</span><span class="muted">${t.correct}/${t.n} · ${t.pct}%</span></div>
         <div class="track"><div class="fill" style="width:${t.pct}%;background:${barColor(t.pct)}"></div></div></div>`).join('') +
       `</div>
 
-      <h2>Rincian per materi</h2>
+      <h2>${T.subHeading || (T.practice ? 'Rincian per sub-materi' : 'Rincian per materi')}</h2>
       <p class="muted" style="margin-top:0">Diurutkan dari yang paling lemah. Materi di bagian atas adalah prioritas latihan.${weak.length ? ` Ada <b>${weak.length}</b> materi di bawah 50%.` : ''}</p>
       <div class="card" style="padding:4px 12px"><table>
         <thead><tr><th>Materi</th><th style="text-align:right">Benar</th><th>Status</th></tr></thead><tbody>` +
@@ -366,8 +404,8 @@
 
       <div class="actions no-print">
         <button class="btn wa" id="btnWa">Kirim ringkasan ke WhatsApp</button>
-        <button class="btn secondary" id="btnPdf">Simpan sebagai PDF</button>
-        <p class="muted" style="font-size:.85rem;margin:0">PDF berisi ringkasan di atas dan pembahasan sesuai filter yang sedang dipilih di bawah. Kalau tombol PDF tidak bereaksi, buka link ini di Chrome (bukan dari dalam aplikasi WhatsApp).</p>
+        <button class="btn secondary" id="btnPdf">Unduh PDF</button>
+        <p class="muted" id="pdfNote" style="font-size:.85rem;margin:0">PDF berisi ringkasan di atas dan pembahasan sesuai filter yang sedang dipilih di bawah (Semua / Salah / Kosong / Benar).</p>
       </div>
 
       <h2 id="reviewTitle">Pembahasan & kunci jawaban</h2>
@@ -391,12 +429,7 @@
     $('#btnWa').addEventListener('click', () => {
       window.open('https://wa.me/?text=' + encodeURIComponent(L.waSummary(state.name, r, T.label)), '_blank');
     });
-    $('#btnPdf').addEventListener('click', () => {
-      const old = document.title;
-      document.title = `Hasil ${T.label.split(' · ')[0]} - ${state.name}`.replace(/[^\w\s.-]/g, '');
-      window.print();
-      setTimeout(() => { document.title = old; }, 1000);
-    });
+    $('#btnPdf').addEventListener('click', () => downloadPdf(r));
     $('#btnReset').addEventListener('click', async () => {
       if (await ask(`<b>Hapus hasil ${esc(T.label)}?</b><br><span class="muted">Skor dan jawaban tes ini akan hilang dari HP ini. Tes lain tidak terpengaruh. Simpan PDF atau kirim ke WhatsApp dulu kalau ingin disimpan.</span>`, 'Hapus')) {
         wipe(T.key); renderStart(); window.scrollTo(0, 0);
@@ -404,7 +437,42 @@
     });
   }
 
+  let jsPdfReady = null;
+  function loadJsPdf(){
+    if (window.jspdf) return Promise.resolve(window.jspdf.jsPDF);
+    if (!jsPdfReady) jsPdfReady = new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = 'jspdf.umd.min.js';
+      sc.onload = () => window.jspdf ? res(window.jspdf.jsPDF) : rej(new Error('jsPDF kosong'));
+      sc.onerror = () => { jsPdfReady = null; rej(new Error('gagal memuat jsPDF')); };
+      document.head.appendChild(sc);
+    });
+    return jsPdfReady;
+  }
+  async function downloadPdf(r){
+    const btn = $('#btnPdf'), note = $('#pdfNote');
+    btn.disabled = true; btn.textContent = 'Membuat PDF…';
+    try {
+      const jsPDF = await loadJsPdf();
+      const doc = window.QPDF.buildResultPdf(jsPDF, {
+        testLabel: T.label, name: state.name, result: r, questions: Q, answers: state.answers, passages: PASSAGES,
+        dateText: new Date(state.submittedAt).toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' }),
+        filter: curFilter, filterLabel: FILTER_LABEL[curFilter],
+        topicHeading: T.topicHeading || (T.practice ? 'Per materi' : 'Per topik'),
+        subHeading: (T.subHeading || (T.practice ? 'Rincian per sub-materi' : 'Rincian per materi')) + ' (terlemah di atas)',
+      });
+      doc.save(window.QPDF.fileName(T.label, state.name));
+      note.innerHTML = 'PDF sudah diunduh. Cek folder <b>Download</b> atau notifikasi di HP. Kalau tidak muncul, buka link ini lewat aplikasi <b>Chrome</b> (bukan dari dalam WhatsApp), lalu coba lagi.';
+    } catch (e) {
+      note.innerHTML = 'PDF gagal dibuat (' + esc(e.message) + '). Pastikan internet tersambung dan coba lagi, atau buka link ini lewat Chrome.';
+    } finally {
+      btn.disabled = false; btn.textContent = 'Unduh PDF';
+    }
+  }
+
+  let curFilter = 'all';
   function renderReview(filter){
+    curFilter = filter;
     const labels = { correct: 'Benar', wrong: 'Salah', blank: 'Kosong' };
     $('#reviewTitle').textContent = `Pembahasan & kunci jawaban — ${FILTER_LABEL[filter]}`;
     let html = '', lastPassage = null;

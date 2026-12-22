@@ -99,6 +99,8 @@
   .expl b{color:var(--accent)}
   details.ptx summary{cursor:pointer;color:#7a5d12;font-size:.85rem;margin-top:8px}
   .test-card{margin-top:14px}
+  .totext{float:right;font-size:.8rem;color:#7a5d12;text-decoration:none;font-weight:600}
+  .passage{scroll-margin-top:60px}
   .tc-title{font-weight:750;font-size:1.05rem}
   .back{background:none;border:0;color:var(--accent-2);font-weight:650;padding:0 0 12px}
   .actions{display:grid;gap:10px;margin-top:18px}
@@ -123,7 +125,7 @@
 <section id="start" class="wrap">
   <div class="eyebrow">Persiapan OSP 2027 · Bahasa Inggris SMP</div>
   <h1>Tes Diagnostik Bahasa Inggris</h1>
-  <p class="muted">Kerjakan sendiri tanpa kamus, penerjemah, atau bantuan orang lain, supaya hasilnya jujur. Skor seperti lomba: <b>benar +4</b>, <b>salah −1</b>, <b>kosong 0</b>. Tekan lagi pilihan yang sudah dipilih untuk mengosongkannya. Jawaban tersimpan otomatis; kalau halaman tertutup, buka lagi link ini untuk melanjutkan.</p>
+  <p class="muted">Kerjakan sendiri tanpa kamus, penerjemah, atau bantuan orang lain, supaya hasilnya jujur. Skor seperti lomba: <b>benar +4</b>, <b>salah −1</b>, <b>kosong 0</b>. Di mode tes, tekan lagi pilihan yang sudah dipilih untuk mengosongkannya. Jawaban tersimpan otomatis; kalau halaman tertutup, buka lagi link ini untuk melanjutkan.</p>
   <div class="card stack">
     <label for="name"><b>Nama</b></label>
     <input id="name" type="text" autocomplete="name" placeholder="Tulis namamu">
@@ -726,6 +728,352 @@ if (typeof window !== 'undefined') window.QBANK2 = api;
 
 </script>
 <script>
+// LATIHAN struktur lanjutan: 5 materi terlemah dari Tes 2, 10 soal per materi.
+// answer = indeks opsi benar (0=A ... 3=D) sebelum diacak.
+(function () {
+const TOPICS = {
+  COND: 'Conditionals, wish & subjunctive',
+  WORD: 'Word forms',
+  CAUS: 'Causatives',
+  INV: 'Inversion',
+  PART: 'Participial phrases',
+};
+const ABCD = ['A', 'B', 'C', 'D'];
+const mc = (topic, subtopic, prompt, options, explanation) => ({ topic, subtopic, prompt, options, answer: 0, explanation });
+const er = (topic, subtopic, prompt, answer, explanation) =>
+  ({ topic, subtopic, prompt, options: ABCD.slice(), answer, explanation, fixedOrder: true });
+const { COND, WORD, CAUS, INV, PART } = TOPICS;
+
+const RAW = [
+  // ===== CONDITIONALS, WISH & SUBJUNCTIVE =====
+  mc(COND, 'Conditional tipe 1 & 2', 'If I ___ enough money, I would buy a new bicycle.',
+    ['had', 'have', 'will have', 'would have'],
+    'Ada "would buy" → conditional tipe 2 (pengandaian yang tidak nyata sekarang): If + V2, ... would + V1.'),
+  mc(COND, 'Conditional tipe 1 & 2', 'Unless you ___ harder, you will fail the exam.',
+    ['study', "don't study", 'will study', 'studied'],
+    '"Unless" sudah berarti "if not". Jadi kata kerjanya positif: "Unless you study" = "If you don\'t study". "Unless you don\'t study" = negatif ganda, salah.'),
+  mc(COND, 'Conditional tipe 1 & 2', 'If it ___ sunny tomorrow, we will go to the beach.',
+    ['is', 'will be', 'was', 'would be'],
+    'Conditional tipe 1 (mungkin terjadi): If + simple present, ... will + V1. Walaupun membicarakan "tomorrow", klausa if tetap memakai present.'),
+  mc(COND, 'Conditional tipe 3 & campuran', "If she ___ the alarm, she wouldn't have been late.",
+    ['had heard', 'heard', 'has heard', 'would hear'],
+    'Ada "wouldn\'t have been" → conditional tipe 3 (masa lampau yang tidak terjadi): If + had + V3.'),
+  mc(COND, 'Conditional tipe 3 & campuran', 'If he had taken the medicine last night, he ___ better now.',
+    ['would feel', 'would have felt', 'will feel', 'had felt'],
+    'Conditional CAMPURAN: penyebabnya di masa lampau ("last night" → had taken), akibatnya SEKARANG ("now") → would + V1. "would have felt" berarti akibatnya juga di masa lampau.'),
+  er(COND, 'Conditional tipe 3 & campuran', 'If I [A]would have known[/A] about the party, I [B]would have[/B] [C]come[/C] [D]earlier[/D].', 0,
+    'Klausa "if" tidak pernah memakai "would". Conditional tipe 3: "If I HAD KNOWN ..., I would have come".'),
+  mc(COND, 'Wish', 'I wish I ___ taller.',
+    ['were', 'am', 'will be', 'have been'],
+    'Wish untuk keadaan SEKARANG yang tidak sesuai kenyataan → wish + V2 / were. Untuk "be", semua subjek memakai "were".'),
+  mc(COND, 'Wish', 'She wishes she ___ the bus yesterday.',
+    ["hadn't missed", "didn't miss", "doesn't miss", "wouldn't miss"],
+    'Penyesalan masa LAMPAU ("yesterday") → wish + had + V3: "hadn\'t missed".'),
+  mc(COND, 'Subjunctive', 'The doctor recommended that he ___ more water.',
+    ['drink', 'drinks', 'drank', 'drinking'],
+    'Setelah recommend / suggest / insist / demand + that, tata bahasa formal (dan TOEFL) memakai kata kerja bentuk dasar untuk semua subjek: "he drink", bukan "he drinks".'),
+  mc(COND, 'Subjunctive', 'It is essential that every participant ___ the rules of the competition.',
+    ['follow', 'follows', 'followed', 'following'],
+    'Setelah "It is essential / important / necessary that ...", tata bahasa formal memakai bentuk dasar: "every participant follow". Dalam bahasa Inggris sehari-hari (British) "should follow" juga dipakai, tapi di soal olimpiade/TOEFL jawabannya bentuk dasar.'),
+
+  // ===== WORD FORMS =====
+  mc(WORD, 'Adjective vs adverb', 'The teacher gave us a very ___ explanation.',
+    ['clear', 'clearly', 'clarity', 'clarify'],
+    'Sebelum kata benda ("explanation") dibutuhkan ADJECTIVE: "a very clear explanation".'),
+  mc(WORD, 'Adjective vs adverb', 'Our choir sang ___ at the competition.',
+    ['beautifully', 'beautiful', 'beauty', 'beautify'],
+    'Yang dijelaskan kata kerja "sang" → ADVERB (biasanya -ly): "sang beautifully".'),
+  er(WORD, 'Adjective vs adverb', 'She speaks English [A]fluent[/A] [B]because[/B] she [C]practises[/C] [D]every day[/D].', 0,
+    'Menjelaskan kata kerja "speaks" → adverb "fluently".'),
+  mc(WORD, 'Bentuk kata benda (noun)', 'The ___ of the new hospital will help many people in our town.',
+    ['opening', 'open', 'opened', 'openly'],
+    'Setelah "The" dan sebelum "of" dibutuhkan kata BENDA: "the opening" (pembukaan).'),
+  mc(WORD, 'Bentuk kata benda (noun)', 'His ___ to help others makes him popular at school.',
+    ['willingness', 'willing', 'willingly', 'willed'],
+    'Setelah kata ganti kepemilikan "His" dibutuhkan kata benda: "willingness" (kesediaan). Akhiran -ness, -ment, -tion, -ity biasanya menandai kata benda.'),
+  mc(WORD, 'Perasaan: -ed vs -ing', 'We were ___ by the magic show.',
+    ['amazed', 'amazing', 'amaze', 'amazement'],
+    'Orang yang MERASAKAN → -ed: "we were amazed". Hal yang MENYEBABKAN perasaan → -ing: "the show was amazing".'),
+  mc(WORD, 'Perasaan: -ed vs -ing', 'The final match between the two schools was really ___.',
+    ['exciting', 'excited', 'excite', 'excitement'],
+    'Pertandingannya yang MEMBUAT orang bersemangat → "exciting". "excited" untuk orangnya.'),
+  er(WORD, 'Perasaan: -ed vs -ing', 'The students felt [A]boring[/A] [B]because[/B] the lecture [C]was[/C] [D]too long[/D].', 0,
+    'Siswa yang MERASA bosan → "bored". "boring" berarti membosankan, cocok untuk ceramahnya: "the lecture was boring".'),
+  mc(WORD, 'Bentuk kata kerja (verb)', 'The scientists need to ___ the data carefully before publishing the results.',
+    ['analyse', 'analysis', 'analytical', 'analyst'],
+    'Setelah "need to" dibutuhkan kata KERJA: "analyse". analysis = analisis (benda), analytical = sifat, analyst = orangnya.'),
+  mc(WORD, 'Bentuk kata kerja (verb)', 'The government plans to ___ the road so that big trucks can pass.',
+    ['widen', 'wide', 'width', 'widely'],
+    'Setelah "to" dibutuhkan kata kerja. Akhiran -en membentuk kata kerja dari kata sifat: wide → widen (melebarkan), short → shorten, strong → strengthen.'),
+
+  // ===== CAUSATIVES =====
+  mc(CAUS, 'Causative aktif: have/get + orang', 'I had the mechanic ___ my motorbike.',
+    ['check', 'checked', 'to check', 'checking'],
+    'have + ORANG + V1: "had the mechanic check". Orangnya yang melakukan pekerjaan.'),
+  mc(CAUS, 'Causative aktif: have/get + orang', 'She got her brother ___ her with the homework.',
+    ['to help', 'help', 'helped', 'helping'],
+    'Bedanya dengan "have": get + ORANG + TO + V1 → "got her brother to help".'),
+  er(CAUS, 'Causative aktif: have/get + orang', 'The principal had the students [A]to clean[/A] the yard [B]before[/B] the ceremony [C]started[/C] [D]yesterday[/D].', 0,
+    '"have + orang" diikuti V1 tanpa "to": "had the students clean". Yang memakai "to" adalah "get": "got the students to clean".'),
+  mc(CAUS, 'Causative pasif: have/get + benda', 'We had our house ___ last month.',
+    ['painted', 'paint', 'to paint', 'painting'],
+    'have + BENDA + V3: rumahnya DICAT oleh orang lain → "had our house painted".'),
+  mc(CAUS, 'Causative pasif: have/get + benda', 'My mother is going to have her hair ___ tomorrow.',
+    ['cut', 'cutting', 'to cut', 'cuts'],
+    'have + benda + V3. V3 dari "cut" adalah "cut" (sama dengan V1): "have her hair cut" = rambutnya dipotong (oleh tukang cukur).'),
+  mc(CAUS, 'Causative pasif: have/get + benda', 'I need to get my eyes ___ before I buy new glasses.',
+    ['tested', 'test', 'to test', 'testing'],
+    'get + benda + V3: matanya DIPERIKSA → "get my eyes tested".'),
+  er(CAUS, 'Causative pasif: have/get + benda', 'I [A]got[/A] my phone [B]repair[/B] [C]at[/C] the shop [D]near[/D] my house.', 1,
+    'get + benda + V3: ponselnya DIPERBAIKI → "got my phone repaired".'),
+  mc(CAUS, 'Make & let', 'The teacher made us ___ the essay again.',
+    ['rewrite', 'to rewrite', 'rewrote', 'rewriting'],
+    'make + orang + V1 (memaksa/menyuruh): "made us rewrite". Tanpa "to".'),
+  mc(CAUS, 'Make & let', 'My parents let me ___ to the concert with my friends.',
+    ['go', 'to go', 'going', 'went'],
+    'let + orang + V1 (mengizinkan): "let me go". Bandingkan "allow me TO go".'),
+  mc(CAUS, 'Make & let', 'Rina was made ___ the classroom after school.',
+    ['to clean', 'clean', 'cleaning', 'cleaned'],
+    'Jebakan: dalam bentuk PASIF, "make" diikuti TO + V1: "was made to clean". Bentuk aktifnya tetap "made Rina clean".'),
+
+  // ===== INVERSION =====
+  mc(INV, 'Kata negatif di awal kalimat', 'Never ___ such a beautiful sunset.',
+    ['have I seen', 'I have seen', 'I saw', 'did I saw'],
+    'Kalimat diawali kata negatif (Never, Rarely, Seldom, Little) → susunan seperti kalimat tanya: kata bantu + subjek + kata kerja → "Never have I seen".'),
+  mc(INV, 'Kata negatif di awal kalimat', 'Rarely ___ late for school.',
+    ['is she', 'she is', 'does she', 'she does'],
+    '"She is late" → kata bantunya "is" → inversi: "Rarely is she late". "does she" butuh kata kerja lain ("does she come late").'),
+  mc(INV, 'Kata negatif di awal kalimat', 'Not only ___ the exam, but she also got the highest score.',
+    ['did she pass', 'she passed', 'she did pass', 'passed she'],
+    '"Not only" di awal kalimat → inversi. Kalimat lampau tanpa kata bantu memakai "did": "Not only did she pass".'),
+  er(INV, 'Kata negatif di awal kalimat', 'Seldom [A]we go[/A] to the cinema [B]because[/B] the tickets [C]are[/C] [D]expensive[/D].', 0,
+    '"Seldom" di awal kalimat → wajib inversi: "Seldom DO WE go".'),
+  mc(INV, 'Hardly / No sooner', 'Hardly ___ home when it started to rain.',
+    ['had we arrived', 'we had arrived', 'did we arrived', 'we arrived'],
+    'Pola: Hardly + had + subjek + V3 + WHEN ... (baru saja ... ketika ...).'),
+  mc(INV, 'Hardly / No sooner', 'No sooner ___ the bell rung than the students ran out of the classroom.',
+    ['had', 'has', 'did', 'was'],
+    'Pola: No sooner + had + subjek + V3 + THAN ... "rung" adalah V3, jadi kata bantunya "had".'),
+  mc(INV, 'Only / Not until', 'Only after the test ___ how easy it was.',
+    ['did he realise', 'he realised', 'he did realise', 'realised he'],
+    '"Only after ... / Only when ... / Only then" di awal kalimat → inversi di klausa utama: "did he realise".'),
+  mc(INV, 'Only / Not until', 'Not until she called me ___ the news.',
+    ['did I know', 'I knew', 'I did know', 'knew I'],
+    '"Not until ..." di awal kalimat → inversi di klausa utama: "did I know".'),
+  mc(INV, 'Conditional tanpa "if"', '___ harder, he would have won the race.',
+    ['Had he trained', 'He had trained', 'If had he trained', 'Did he train'],
+    '"If he had trained" bisa ditulis tanpa "if" dengan memindahkan "had" ke depan: "Had he trained".'),
+  mc(INV, 'Conditional tanpa "if"', '___ you need any help, please call me.',
+    ['Should', 'Would', 'Could', 'Shall'],
+    '"If you should need help" → "Should you need help" (kalau-kalau kamu butuh bantuan). Hanya should, had, dan were yang bisa menggantikan "if" seperti ini.'),
+
+  // ===== PARTICIPIAL PHRASES =====
+  mc(PART, 'Frasa -ing (aktif)', '___ the news, she started to cry.',
+    ['Hearing', 'Heard', 'To hear', 'She heard'],
+    'Subjeknya (she) yang MENDENGAR → aktif → V-ing: "Hearing the news, ...". "She heard the news, she started" = dua kalimat dipisah koma, salah.'),
+  mc(PART, 'Frasa -ing (aktif)', 'The woman ___ to the principal is my aunt.',
+    ['talking', 'talked', 'talks', 'is talking'],
+    'Bentuk pendek dari "The woman WHO IS talking ..." → "The woman talking". Kata kerja utama kalimatnya sudah ada ("is my aunt").'),
+  er(PART, 'Frasa -ing (aktif)', 'The man [A]stood[/A] near the door is [B]my[/B] uncle, who [C]works[/C] [D]as[/D] a pilot.', 0,
+    'Bentuk pendek dari "The man WHO IS standing near the door" → "The man standing". "stood" (V2) membuat dua kata kerja utama dalam satu klausa.'),
+  mc(PART, 'Frasa V3 (pasif)', '___ in 1928, the Youth Pledge is celebrated in Indonesia every year.',
+    ['Declared', 'Declaring', 'It was declared', 'Having declare'],
+    'Sumpah Pemuda DIIKRARKAN (pasif) → frasa V3: "Declared in 1928, ...".'),
+  mc(PART, 'Frasa V3 (pasif)', 'The boy ___ by the dog was taken to the hospital.',
+    ['bitten', 'biting', 'bit', 'bites'],
+    'Anak itu DIGIGIT (pasif) → V3: "The boy (who was) bitten by the dog". "bit" adalah V2.'),
+  mc(PART, 'Frasa V3 (pasif)', 'Books ___ from the library must be returned within a week.',
+    ['borrowed', 'borrowing', 'borrow', 'are borrowed'],
+    'Buku DIPINJAM → "Books (which are) borrowed from the library". "are borrowed" membuat dua kata kerja utama.'),
+  er(PART, 'Frasa V3 (pasif)', 'The letters [A]writing[/A] by Kartini [B]were[/B] [C]later[/C] published [D]as[/D] a book.', 0,
+    'Surat-suratnya DITULIS oleh Kartini (pasif) → "written", bukan "writing".'),
+  mc(PART, 'Having + V3 & after + V-ing', 'After ___ his homework, Dimas went out to play.',
+    ['finishing', 'finished', 'to finish', 'finish'],
+    'Setelah preposisi (after, before, without, by) kata kerja berbentuk V-ing: "After finishing".'),
+  mc(PART, 'Having + V3 & after + V-ing', "___ the film twice, I didn't want to watch it again.",
+    ['Having seen', 'Seeing', 'Seen', 'Have seen'],
+    '"Having + V3" menunjukkan kejadian yang SUDAH selesai sebelum kejadian berikutnya: sudah menonton dua kali, lalu tidak mau menonton lagi.'),
+  er(PART, 'Having + V3 & after + V-ing', '[A]Having[/A] [B]eat[/B] breakfast, we [C]left[/C] [D]for[/D] the airport.', 1,
+    'Pola "Having + V3": V3 dari "eat" adalah "eaten" → "Having eaten breakfast".'),
+];
+
+const SEED = 20270431;
+const QUESTIONS = RAW.map((q, i) => ({ id: i + 1, ...q }));
+const PASSAGES = {};
+const api = { TOPICS, PASSAGES, QUESTIONS, SEED };
+if (typeof module !== 'undefined') module.exports = api;
+if (typeof window !== 'undefined') window.QBANK3 = api;
+})();
+
+</script>
+<script>
+// TES READING: 4 teks panjang (cerita, berita, informasi, biografi), 6 soal per teks.
+// topic = jenis teks, subtopic = jenis soal. answer = indeks opsi benar sebelum diacak.
+(function () {
+const TOPICS = {
+  STORY: 'Narrative (cerita)',
+  NEWS: 'News report (berita)',
+  INFO: 'Informational text (teks ilmiah)',
+  BIO: 'Biography (biografi)',
+};
+
+const PASSAGES = {
+  kite: {
+    title: 'Text 1 — The Hornbill Kite',
+    text:
+`Every year in August, the people of Teluk Bayu held a kite festival on the long beach near the village. Arif, who was twelve, had watched it since he was small, but he had never joined. This year, he decided, would be different.
+
+For three weeks, he worked on his kite every afternoon with his grandfather, a retired fisherman who knew more about the wind than anyone in the village. They cut thin strips of bamboo, tied them into a frame, and covered it with paper painted like a hornbill. "A kite is like a promise," his grandfather said as he checked every knot. "If you make it carelessly, it will let you down when you need it most."
+
+On the morning of the festival, the beach was crowded with families and colourful kites. Arif's hornbill rose quickly and soon flew higher than most of the others. He felt as light as the kite itself. Then, without warning, a strong gust of wind pulled the string so hard that it slipped through his fingers. Arif watched in horror as his hornbill drifted away over the water.
+
+He walked back to his grandfather with his head down, expecting to be scolded. Instead, the old man simply pointed at the sky. Far out over the sea, the hornbill had become caught on the mast of a fishing boat that was returning to shore. When the boat landed, a young fisherman jumped down and handed the kite back to Arif. One wing was torn, but the frame was still perfect.
+
+"You see," his grandfather said, smiling. "The knots held. It was the hand that let go."
+
+Arif did not win a prize that year. The judges gave first place to a girl from the next village whose dragon kite stayed in the air for nearly two hours. But that evening, as he repaired the torn wing by the light of an oil lamp, Arif was already planning a better kite for next August, and a new way to tie the string around his wrist.`,
+  },
+  plastic: {
+    title: 'Text 2 — Students Turn Plastic Waste into Paving Blocks (fictional news report)',
+    text:
+`PEKANBARU — A group of junior high school students in Riau has found a creative way to deal with one of the province's biggest environmental problems: plastic waste.
+
+Over the past six months, twenty members of the science club at SMP Harapan Bangsa have collected more than 800 kilograms of plastic bags and bottles from their neighbourhood. Instead of sending the waste to a landfill, the students melt it and mix it with sand to make paving blocks, which can be used to build paths and parking areas.
+
+"At first, people laughed at us when we went from house to house asking for their rubbish," said Nadia Putri, 14, the leader of the club. "Now they bring the plastic to our school themselves."
+
+The idea began when the club's adviser, Mr. Hendra Saputra, showed the students a video about a similar project in Kenya. The students then spent two months testing different mixtures before they found one that was strong enough. According to Mr. Hendra, each block contains about one kilogram of plastic and is around twice as strong as an ordinary concrete block of the same size.
+
+Not everyone is convinced, however. Dr. Rina Wulandari, an environmental scientist at a local university, praised the students' effort but warned that melting plastic can release harmful smoke. "The project is a good start," she said, "but the students must work in an open area and wear proper masks. Melting plastic without protection is dangerous."
+
+The school has responded by building a covered workshop with large fans and providing masks for every student. The head of the school, Mrs. Siti Aminah, said the school also plans to invite experts to check the air quality during production.
+
+So far, the blocks have been used to build a 50-metre path around the school garden. The local government has shown interest in the project and may buy blocks for a new park next year. For the students, however, the greatest reward is seeing their neighbours change their habits. "People now separate their plastic at home," Nadia said proudly. "That is something we never expected."`,
+  },
+  bees: {
+    title: 'Text 3 — How Honeybees Share Directions',
+    text:
+`A honeybee that finds a field full of flowers faces a problem. The flowers may be several kilometres from the hive, and the bee cannot carry enough nectar alone to feed the whole colony. It needs to tell the other bees where the food is. Since bees cannot speak, how do they do it?
+
+The answer was discovered by the Austrian scientist Karl von Frisch, who studied bees for more than fifty years. He noticed that when a worker bee returned to the hive after finding food, it performed a special movement on the wall of the honeycomb. Von Frisch called this movement the "waggle dance." His work was so important that he received the Nobel Prize in 1973.
+
+In the waggle dance, the bee runs in a straight line while shaking its body from side to side. Then it turns, circles back to the starting point, and repeats the run again and again. The direction of the straight run tells the other bees which way to fly. If the bee runs straight up the honeycomb, the food is in the same direction as the sun. If it runs at an angle to the right of straight up, the food lies at the same angle to the right of the sun. The length of the waggle run gives information about distance: the longer the bee waggles, the farther away the food is.
+
+When the flowers are very close to the hive, the bee performs a simpler "round dance," moving in small circles. This dance does not show direction; it simply tells the other bees to search nearby. The dancing bee also carries the smell of the flowers on its body, which helps its sisters recognise the right plants when they arrive.
+
+What makes the waggle dance remarkable is that it takes place inside the dark hive, where the sun cannot be seen. The bees must translate the position of the sun outside into a direction on a vertical wall inside. Scientists today still study the dance, not only to understand bees better, but also because it shows that even tiny animals can share surprisingly complex information.`,
+  },
+  dewantara: {
+    title: 'Text 4 — Ki Hajar Dewantara',
+    text:
+`Every year on 2 May, Indonesians celebrate National Education Day. The date was chosen to honour the birthday of Ki Hajar Dewantara, a man who believed that education should belong to everyone, not only to the rich and powerful.
+
+He was born in Yogyakarta in 1889 with the name Raden Mas Soewardi Soerjaningrat. As a member of a noble family, he was able to attend Dutch schools, which most Indonesian children at that time could not do. Instead of enjoying his privileges quietly, however, he became a journalist and used his writing to criticise the colonial government.
+
+In 1913, the Dutch government planned a celebration of one hundred years of the Netherlands' independence from France, and it asked the people of the Indies to help pay for it. Soewardi responded with a sharp article titled "If I Were a Dutchman." In it, he wrote that if he were Dutch, he would be ashamed to ask a colonised people to celebrate someone else's freedom. The article made the authorities so angry that he was exiled to the Netherlands, together with his friends Tjipto Mangoenkoesoemo and Ernest Douwes Dekker.
+
+Rather than giving up, he used his years in exile to study education. After returning home, he founded the Taman Siswa school in Yogyakarta in 1922. Unlike colonial schools, Taman Siswa was open to ordinary Indonesian children and taught them to be proud of their own culture. Around this time, he also changed his name to Ki Hajar Dewantara, partly to leave behind his noble title and be closer to the common people.
+
+His ideas about teaching are still well known today. He believed that a teacher should set an example in front, build spirit in the middle, and give support from behind. The last part of this idea, "Tut Wuri Handayani," is now the motto of Indonesia's Ministry of Education.
+
+After independence, Ki Hajar Dewantara became the country's first Minister of Education. He died in 1959, but his belief that every child deserves to learn continues to guide Indonesian schools today.`,
+  },
+};
+
+const { STORY, NEWS, INFO, BIO } = TOPICS;
+const q = (topic, passage, subtopic, prompt, options, explanation) => ({ topic, passage, subtopic, prompt, options, answer: 0, explanation });
+
+const RAW = [
+  // ===== TEXT 1: NARRATIVE =====
+  q(STORY, 'kite', 'Main idea & judul', 'What is the story mainly about?',
+    ['A boy who learns a lesson after losing his kite at a festival', 'How to make a kite from bamboo and paper', 'A fisherman who finds a kite on his boat', 'A girl who wins a kite festival'],
+    'Seluruh cerita mengikuti Arif: membuat layang-layang, kehilangannya, lalu belajar dari kejadian itu. Pilihan lain hanya bagian kecil cerita.'),
+  q(STORY, 'kite', 'Vocabulary in context', '"If you make it carelessly, it will let you down when you need it most." (paragraph 2)\nThe phrase "let you down" is closest in meaning to ...',
+    ['disappoint you', 'bring you to the ground', 'help you', 'follow you'],
+    '"let someone down" = mengecewakan. Jebakannya arti harfiah "menurunkan ke tanah". Konteksnya janji: janji yang dibuat asal-asalan akan mengecewakan.'),
+  q(STORY, 'kite', 'Detail', 'Why did Arif lose his kite?',
+    ['A strong wind pulled the string out of his hand.', 'The string broke in the middle.', 'The frame of the kite was badly made.', 'Another kite crashed into it.'],
+    'Paragraf 3: "a strong gust of wind pulled the string so hard that it slipped through his fingers". Talinya tidak putus; terlepas dari tangan.'),
+  q(STORY, 'kite', 'Inference', 'What did the grandfather mean when he said, "The knots held. It was the hand that let go."?',
+    ['The kite was well made; the problem was Arif\'s grip.', 'Arif should never fly kites near the sea.', 'The fisherman had been careless.', 'The kite needed stronger knots.'],
+    'Ikatannya kuat (frame masih "perfect"), yang gagal adalah pegangan tangan Arif. Itu juga sebabnya di akhir Arif merencanakan cara baru mengikat tali di pergelangan tangannya.'),
+  q(STORY, 'kite', 'NOT / EXCEPT', 'Which of the following is NOT true according to the story?',
+    ['Arif won second place at the festival.', "Arif's grandfather used to be a fisherman.", 'The kite was painted like a hornbill.', 'The winning kite was shaped like a dragon.'],
+    'Teks: "Arif did not win a prize that year." Tidak ada juara kedua yang disebut. Tiga pernyataan lain ada di teks.'),
+  q(STORY, 'kite', 'Inference', 'What can be inferred about Arif at the end of the story?',
+    ['He is determined to try again next year.', 'He has decided to stop flying kites.', 'He is angry with the judges.', 'He wants to become a fisherman.'],
+    'Malam itu ia memperbaiki sayap dan "already planning a better kite for next August" — tanda ia bertekad mencoba lagi.'),
+
+  // ===== TEXT 2: NEWS =====
+  q(NEWS, 'plastic', 'Main idea & judul', 'Which of the following would be the best alternative title for the news report?',
+    ['Teenagers Recycle Plastic into Paving Blocks', 'Kenya Solves Its Plastic Problem', 'Scientist Warns Against All Recycling', 'New Park to Open in Pekanbaru'],
+    'Inti berita: siswa SMP mengolah sampah plastik menjadi paving block. Kenya, peringatan ilmuwan, dan taman hanya detail pendukung.'),
+  q(NEWS, 'plastic', 'Detail', 'How did the project begin?',
+    ['The club adviser showed the students a video about a project in Kenya.', 'The local government asked the school to recycle plastic.', 'Neighbours brought their plastic waste to the school.', 'An environmental scientist visited the science club.'],
+    'Paragraf 4: "The idea began when the club\'s adviser ... showed the students a video about a similar project in Kenya."'),
+  q(NEWS, 'plastic', 'Reference', '"Now they bring the plastic to our school themselves." (paragraph 3)\nThe word "they" refers to ...',
+    ['the people in the neighbourhood', 'the students in the science club', 'the teachers at the school', 'the experts from the university'],
+    'Kalimat sebelumnya: "people laughed at us when we went from house to house". Yang dulu menertawakan, sekarang malah membawa plastik sendiri, yaitu warga sekitar.'),
+  q(NEWS, 'plastic', 'Vocabulary in context', '"Not everyone is convinced, however." (paragraph 5)\nThe word "convinced" is closest in meaning to ...',
+    ['sure that something is good or true', 'invited to join', 'interested in science', 'surprised by the news'],
+    '"convinced" = yakin. Kalimat berikutnya menunjukkan Dr. Rina belum sepenuhnya yakin karena ada masalah keamanan.'),
+  q(NEWS, 'plastic', 'Sequence (urutan kejadian)', 'Which of these events happened FIRST?',
+    ['The students watched a video about a project in Kenya.', 'The students tested different mixtures for two months.', 'The school built a covered workshop with fans.', 'The students built a path around the school garden.'],
+    'Urutannya: menonton video → menguji campuran selama dua bulan → membuat blok → (setelah peringatan ilmuwan) membangun workshop. Jalan setapak adalah hasil yang sudah jadi.'),
+  q(NEWS, 'plastic', "Tujuan & sikap penulis", "Why does the writer include Dr. Rina Wulandari's comments in the report?",
+    ["To present a concern about the project's safety", 'To show that the project has failed', 'To explain how to make paving blocks', 'To advertise her university'],
+    'Berita yang baik menampilkan sisi lain. Dr. Rina memuji tapi mengingatkan bahaya asap. Proyeknya tidak gagal; sekolah justru menanggapinya dengan membangun workshop.'),
+
+  // ===== TEXT 3: INFORMATIONAL =====
+  q(INFO, 'bees', 'Main idea & judul', 'What is the passage mainly about?',
+    ['How honeybees tell each other where to find food', 'The life and career of Karl von Frisch', 'How honeybees make honey from nectar', 'Why honeybees need sunlight to survive'],
+    'Teks dibuka dengan pertanyaan "how do they do it?" lalu menjelaskan waggle dance dan round dance. Von Frisch hanya disebut sebagai penemunya.'),
+  q(INFO, 'bees', 'Detail', 'According to the passage, what does the length of the waggle run show?',
+    ['How far away the food is', 'Which direction to fly', 'What kind of flowers they are', 'How much nectar is available'],
+    'Paragraf 3: "The length of the waggle run gives information about distance". Arah ditunjukkan oleh arah lari lurusnya, bukan panjangnya.'),
+  q(INFO, 'bees', 'Inference', 'Based on the passage, if a bee does its straight run directly DOWN the honeycomb, the food is most likely ...',
+    ['in the direction opposite the sun', 'in the same direction as the sun', 'very close to the hive', 'inside the hive itself'],
+    'Soal analisis: lurus ke atas = searah matahari, jadi lurus ke bawah = arah sebaliknya (membelakangi matahari). Makanan yang sangat dekat ditunjukkan dengan round dance, bukan waggle dance.'),
+  q(INFO, 'bees', 'Vocabulary in context', 'The word "remarkable" in paragraph 5 is closest in meaning to ...',
+    ['surprising and impressive', 'difficult to see', 'very old', 'dangerous'],
+    '"remarkable" = luar biasa / patut dikagumi. Kalimat selanjutnya menjelaskan kenapa: lebah menerjemahkan posisi matahari di dalam sarang yang gelap.'),
+  q(INFO, 'bees', 'NOT / EXCEPT', 'Which of the following is NOT mentioned as a way bees share information about food?',
+    ['Making buzzing sounds of different lengths', 'The direction of a straight run', 'The smell of flowers on the dancing bee', 'Moving in small circles'],
+    'Suara dengungan tidak disebut. Arah lari (waggle dance), bau bunga, dan gerakan melingkar (round dance) semuanya ada di teks.'),
+  q(INFO, 'bees', 'Reference', '"... which helps its sisters recognise the right plants when they arrive." (paragraph 4)\nThe phrase "its sisters" refers to ...',
+    ['the other bees from the same hive', 'the flowers in the field', 'the scientists who study bees', 'the two kinds of dances'],
+    'Lebah pekerja dalam satu koloni semuanya betina dan bersaudara. "its sisters" = lebah lain dari sarang yang sama yang akan terbang mencari bunga.'),
+
+  // ===== TEXT 4: BIOGRAPHY =====
+  q(BIO, 'dewantara', "Tujuan & sikap penulis", 'What is the main purpose of the passage?',
+    ['To describe the life and ideas of Ki Hajar Dewantara', 'To explain how National Education Day is celebrated', 'To criticise Dutch schools in the colonial era', 'To compare Taman Siswa with modern schools'],
+    'Teks disusun kronologis: kelahiran, tulisan, pengasingan, Taman Siswa, gagasan mengajar, hingga menjadi menteri. Itu ciri teks biografi.'),
+  q(BIO, 'dewantara', 'Detail', 'Why was Soewardi exiled to the Netherlands?',
+    ['He wrote an article that angered the colonial government.', 'He refused to attend Dutch schools.', 'He founded the Taman Siswa school.', 'He changed his noble name.'],
+    'Paragraf 3: artikel "If I Were a Dutchman" "made the authorities so angry that he was exiled". Taman Siswa dan pergantian nama terjadi SETELAH pengasingan.'),
+  q(BIO, 'dewantara', 'Vocabulary in context', '"Instead of enjoying his privileges quietly, ..." (paragraph 2)\nThe word "privileges" is closest in meaning to ...',
+    ['special advantages', 'difficulties', 'duties', 'close friends'],
+    '"privileges" = hak istimewa. Konteksnya: sebagai bangsawan ia boleh masuk sekolah Belanda, sesuatu yang tidak bisa dilakukan kebanyakan anak Indonesia.'),
+  q(BIO, 'dewantara', 'Sequence (urutan kejadian)', 'Which of these events happened FIRST?',
+    ['He was exiled to the Netherlands.', 'He founded the Taman Siswa school.', 'He changed his name to Ki Hajar Dewantara.', 'He became Minister of Education.'],
+    'Urutannya: diasingkan (1913) → mendirikan Taman Siswa (1922) dan berganti nama sekitar waktu itu → menjadi menteri setelah kemerdekaan.'),
+  q(BIO, 'dewantara', 'Inference', 'What can be inferred about the article "If I Were a Dutchman"?',
+    ['It pointed out the unfairness of the celebration by imagining himself as Dutch.', 'It supported the Dutch celebration of independence.', 'It praised France for its role in history.', 'It explained his plans for the Taman Siswa school.'],
+    'Ia membayangkan dirinya orang Belanda yang akan malu meminta bangsa terjajah merayakan kemerdekaan bangsa lain. Itu sindiran untuk menunjukkan ketidakadilan, bukan dukungan.'),
+  q(BIO, 'dewantara', "Tujuan & sikap penulis", "What is the author's attitude toward Ki Hajar Dewantara?",
+    ['Admiring', 'Critical', 'Uninterested', 'Doubtful'],
+    'Pilihan kata seperti "Rather than giving up", "still well known today", dan "continues to guide" menunjukkan penulis mengagumi tokohnya.'),
+];
+
+const SEED = 20270590;
+const QUESTIONS = RAW.map((x, i) => ({ id: i + 1, ...x }));
+const api = { TOPICS, PASSAGES, QUESTIONS, SEED };
+if (typeof module !== 'undefined') module.exports = api;
+if (typeof window !== 'undefined') window.QBANK4 = api;
+})();
+
+</script>
+<script>
 // Logika murni: acak opsi, penilaian, ringkasan.
 (function (root) {
   const POINTS = { correct: 4, wrong: -1, blank: 0 };
@@ -804,6 +1152,120 @@ if (typeof window !== 'undefined') window.QBANK2 = api;
 
 </script>
 <script>
+// Membuat PDF hasil tes dengan jsPDF (tanpa print dialog browser).
+(function (root) {
+  const LET = ['A', 'B', 'C', 'D'];
+  const COLORS = { ink: [27, 36, 38], muted: [93, 107, 110], accent: [20, 53, 58], ok: [31, 122, 74], bad: [179, 38, 30], blank: [138, 109, 29] };
+  const STATUS = { correct: ['Benar', COLORS.ok], wrong: ['Salah', COLORS.bad], blank: ['Kosong', COLORS.blank] };
+
+  // Font standar PDF hanya mendukung Latin-1: ganti karakter lain.
+  function clean(s) {
+    return String(s)
+      .replace(/[−–—]/g, '-').replace(/→/g, '->').replace(/[“”]/g, '"').replace(/[‘’]/g, "'")
+      .replace(/…/g, '...').replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g, '');
+  }
+  const errorPrompt = s => String(s).replace(/\[([ABCD])\]([\s\S]*?)\[\/\1\]/g, (m, l, t) => `[${l}: ${t}]`);
+  const fileName = (testLabel, name) =>
+    `Hasil ${String(testLabel).split(' · ')[0]} - ${String(name).replace(/[^A-Za-z0-9 _.-]+/g, ' ').replace(/\s+/g, ' ').trim() || 'peserta'}.pdf`;
+
+  function buildResultPdf(jsPDF, d) {
+    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    const M = 16, W = 210 - 2 * M, BOTTOM = 297 - 16;
+    let y = M;
+
+    const lh = size => size * 0.42;
+    function style(size, bold, color) { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size); doc.setTextColor(...(color || COLORS.ink)); }
+    function ensure(h) { if (y + h > BOTTOM) { doc.addPage(); y = M; } }
+    function lines(text, size, width) { style(size); return doc.splitTextToSize(clean(text), width); }
+    function write(text, { size = 10, bold = false, color, indent = 0, after = 1.5 } = {}) {
+      style(size, bold, color);
+      const ls = doc.splitTextToSize(clean(text), W - indent);
+      for (const l of ls) { ensure(lh(size) + 0.5); doc.text(l, M + indent, y + lh(size)); y += lh(size) + 0.6; }
+      y += after;
+    }
+    function rule() { ensure(3); doc.setDrawColor(223, 229, 227); doc.line(M, y, M + W, y); y += 3; }
+    function row(cols, { size = 9.5, bold = false } = {}) {
+      ensure(lh(size) + 2);
+      for (const c of cols) { style(size, bold || c.bold, c.color); doc.text(clean(c.text), c.right ? M + c.x : M + c.x, y + lh(size), c.right ? { align: 'right' } : undefined); }
+      y += lh(size) + 2.2;
+    }
+
+    // ----- ringkasan -----
+    const r = d.result;
+    write(`HASIL ${String(d.testLabel).toUpperCase()}`, { size: 8.5, bold: true, color: COLORS.accent, after: 0.5 });
+    write(d.name, { size: 18, bold: true, after: 0.5 });
+    write(`Dikerjakan ${d.dateText}`, { size: 9, color: COLORS.muted, after: 3 });
+    style(30, true, COLORS.accent); doc.text(String(r.total), M, y + 11);
+    const sw = doc.getTextWidth(String(r.total));
+    style(12, false, COLORS.muted); doc.text(`/ ${r.max} poin`, M + sw + 3, y + 11);
+    y += 15;
+    write(`Benar ${r.correct}   ·   Salah ${r.wrong}   ·   Kosong ${r.blank}`, { size: 10.5, bold: true, after: 2 });
+    write('Skor: benar +4, salah -1, kosong 0.', { size: 8.5, color: COLORS.muted, after: 4 });
+
+    write(d.topicHeading || 'Per topik', { size: 12, bold: true, color: COLORS.accent, after: 1 });
+    rule();
+    for (const t of r.byTopic) row([{ x: 0, text: t.topic }, { x: W - 22, text: `${t.correct}/${t.n}`, right: true }, { x: W, text: `${t.pct}%`, right: true, bold: true }]);
+    y += 4;
+
+    write(d.subHeading || 'Rincian per materi (terlemah di atas)', { size: 12, bold: true, color: COLORS.accent, after: 1 });
+    rule();
+    for (const s of r.bySubtopic) {
+      const [lbl, col] = s.pct >= 80 ? ['Kuat', COLORS.ok] : s.pct >= 50 ? ['Cukup', COLORS.blank] : ['Perlu latihan', COLORS.bad];
+      row([{ x: 0, text: s.name }, { x: W - 32, text: `${s.correct}/${s.n}`, right: true }, { x: W, text: lbl, right: true, color: col, bold: true }]);
+    }
+
+    // ----- pembahasan -----
+    doc.addPage(); y = M;
+    write(`Pembahasan & kunci jawaban - ${d.filterLabel}`, { size: 12, bold: true, color: COLORS.accent, after: 3 });
+    let count = 0;
+    for (const q of d.questions) {
+      const picked = d.answers[q.id];
+      const st = picked === undefined || picked === null ? 'blank' : picked === q.answer ? 'correct' : 'wrong';
+      if (d.filter !== 'all' && st !== d.filter) continue;
+      count++;
+      const prompt = q.fixedOrder ? errorPrompt(q.prompt) + '\n(Pilih bagian yang salah.)' : q.prompt;
+      const optLines = q.fixedOrder ? [] : q.options.map((o, i) => lines(`${LET[i]}. ${o}`, 9.5, W - 34));
+      const head = lines(prompt, 10, W - 6), expl = lines(q.explanation, 9, W - 6);
+      const est = 6 + head.length * 4.8 + optLines.reduce((a, l) => a + l.length * 4.6, 0) + 6 + expl.length * 4.4 + 6;
+      ensure(Math.min(est, BOTTOM - M));
+
+      const [stLbl, stCol] = STATUS[st];
+      style(10, true, COLORS.accent); doc.text(`${q.id}.`, M, y + lh(10));
+      style(9, true, stCol); doc.text(`[${stLbl}]`, M + 9, y + lh(10));
+      style(8.5, false, COLORS.muted); doc.text(clean(q.subtopic + (q.passage ? ` - ${d.passages[q.passage].title}` : '')), M + 9 + doc.getTextWidth(`[${stLbl}]`) + 3, y + lh(10));
+      y += lh(10) + 2;
+      write(prompt, { size: 10, indent: 3, after: 1 });
+      q.options.forEach((o, i) => {
+        if (q.fixedOrder) return;
+        const isKey = i === q.answer, isPick = i === picked;
+        const tag = isKey ? '  <- kunci' : isPick ? '  <- jawaban (salah)' : '';
+        const col = isKey ? COLORS.ok : isPick ? COLORS.bad : COLORS.ink;
+        write(`${LET[i]}. ${o}${tag}`, { size: 9.5, indent: 6, color: col, bold: isKey || isPick, after: 0.3 });
+      });
+      const ans = `Kunci: ${LET[q.answer]}` + (st === 'wrong' ? `   ·   Jawaban ${d.name}: ${LET[picked]}` : st === 'blank' ? '   ·   Tidak dijawab' : '');
+      y += 1;
+      write(ans, { size: 9.5, bold: true, color: COLORS.accent, indent: 3, after: 0.5 });
+      write(q.explanation, { size: 9, color: COLORS.muted, indent: 3, after: 2 });
+      rule();
+    }
+    if (!count) write('Tidak ada soal di kategori ini.', { size: 10, color: COLORS.muted });
+
+    const n = doc.getNumberOfPages();
+    for (let i = 1; i <= n; i++) {
+      doc.setPage(i); style(8, false, COLORS.muted);
+      doc.text(clean(`${d.testLabel} - ${d.name}`), M, 297 - 8);
+      doc.text(`Halaman ${i} / ${n}`, 210 - M, 297 - 8, { align: 'right' });
+    }
+    return doc;
+  }
+
+  const api = { clean, errorPrompt, fileName, buildResultPdf };
+  if (typeof module !== 'undefined') module.exports = api;
+  if (typeof window !== 'undefined') root.QPDF = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 (function(){
   const L = window.QLOGIC;
   const TESTS = [
@@ -811,6 +1273,10 @@ if (typeof window !== 'undefined') window.QBANK2 = api;
       key: 'tesDiagnostikBI.v1', seed: 20270132, minutes: 60 },
     { id: 2, label: 'Tes 2 · Lanjutan (setara TOEFL)', desc: 'Struktur dan bacaan setara TOEFL ITP / olimpiade SMP tingkat atas.', bank: window.QBANK2,
       key: 'tesDiagnostikBI.t2.v1', seed: 20270294, minutes: 60 },
+    { id: 3, label: 'Latihan · Struktur Lanjutan', desc: '50 soal untuk 5 materi terlemah di Tes 2. Tanpa batas waktu; kunci dan pembahasan langsung muncul setelah menjawab.', bank: window.QBANK3,
+      key: 'tesDiagnostikBI.l1.v1', seed: window.QBANK3 && window.QBANK3.SEED, minutes: 0, practice: true },
+    { id: 4, label: 'Tes Reading · Teks Panjang', desc: '4 teks panjang (cerita, berita, teks ilmiah, biografi), 6 soal per teks. Melatih kecepatan dan ketelitian membaca.', bank: window.QBANK4,
+      key: 'tesDiagnostikBI.r1.v1', seed: window.QBANK4 && window.QBANK4.SEED, minutes: 30, topicHeading: 'Per jenis teks', subHeading: 'Rincian per jenis soal' },
   ].filter(t => t.bank);
   const NAME_KEY = 'tesDiagnostikBI.name';
   const LET = ['A','B','C','D'];
@@ -859,11 +1325,14 @@ if (typeof window !== 'undefined') window.QBANK2 = api;
     for (const t of TESTS) {
       const st = load(t.key);
       const n = t.bank.QUESTIONS.length;
-      let status = `<span class="muted">${n} soal · ${t.minutes} menit</span>`, btn = `<button class="btn" data-act="start" data-t="${t.id}">Mulai ${esc(t.label.split(' · ')[0])}</button>`;
+      let status = `<span class="muted">${n} soal · ${t.practice ? 'tanpa batas waktu' : t.minutes + ' menit'}</span>`, btn = `<button class="btn" data-act="start" data-t="${t.id}">Mulai ${esc(t.label.split(' · ')[0])}</button>`;
       if (st && st.submittedAt) {
         use(t); const r = L.score(Q, st.answers);
         status = `<span class="chip ok">Selesai · ${r.total}/${r.max}</span>`;
         btn = `<button class="btn secondary" data-act="result" data-t="${t.id}">Lihat hasil</button>`;
+      } else if (st && st.startedAt && t.practice) {
+        status = `<span class="chip blank">Sedang dikerjakan · ${Object.keys(st.answers).length}/${n} dijawab</span>`;
+        btn = `<button class="btn" data-act="resume" data-t="${t.id}">Lanjutkan</button>`;
       } else if (st && st.startedAt) {
         const left = L.remainingMs(st.startedAt, Date.now(), t.minutes * 60000);
         status = left > 0 ? `<span class="chip blank">Sedang dikerjakan · sisa ${fmt(left)}</span>` : `<span class="chip blank">Waktu habis</span>`;
@@ -887,27 +1356,28 @@ if (typeof window !== 'undefined') window.QBANK2 = api;
       state = { name: nameEl.value.trim(), startedAt: Date.now(), answers: {}, submittedAt: null };
       persist(); startExam();
     } else if (b.dataset.act === 'resume') {
-      if (L.remainingMs(state.startedAt, Date.now(), DURATION) <= 0) submit(true); else startExam();
+      if (!T.practice && L.remainingMs(state.startedAt, Date.now(), DURATION) <= 0) submit(true); else startExam();
     } else renderResult();
     window.scrollTo(0, 0);
   });
 
   // ---------- EXAM ----------
   function buildExam(){
-    let html = `<div class="eyebrow" style="margin-top:8px">${esc(T.label)}</div>`, lastTopic = null, lastPassage = null;
+    let html = `<div class="eyebrow" style="margin-top:8px">${esc(T.label)}</div>` +
+      (T.practice ? `<p class="muted" style="margin:.4em 0 0">Pilih jawaban, lalu baca pembahasannya sebelum lanjut ke soal berikutnya. Jawaban terkunci setelah dipilih.</p>` : ''), lastTopic = null, lastPassage = null;
     for (const q of Q) {
       if (q.topic !== lastTopic) { html += `<h2>${sectionTitle(q.topic)}</h2>`; lastTopic = q.topic; }
       if (q.passage && q.passage !== lastPassage) {
-        html += `<div class="passage"><div class="pt">${esc(passageRange(q.passage))}</div>${esc(PASSAGES[q.passage].text)}</div>`;
+        html += `<div class="passage" id="p-${q.passage}"><div class="pt">${esc(passageRange(q.passage))}</div>${esc(PASSAGES[q.passage].text)}</div>`;
         lastPassage = q.passage;
       }
       const row = q.fixedOrder;
-      html += `<article class="q" id="q${q.id}"><div><span class="num">${q.id}.</span></div>${renderPrompt(q)}
+      html += `<article class="q" id="q${q.id}"><div><span class="num">${q.id}.</span>${q.passage ? `<a class="totext" href="#p-${q.passage}">↑ Baca teks lagi</a>` : ''}</div>${renderPrompt(q)}
         <div class="${row ? 'opt-row' : 'opts'}">` +
         q.options.map((o, i) => `<button type="button" class="opt" data-q="${q.id}" data-i="${i}"><span class="L">${LET[i]}</span>${row ? '' : `<span>${esc(o)}</span>`}</button>`).join('') +
         `</div></article>`;
     }
-    html += `<div class="submit-zone card stack"><div><b>Sudah selesai?</b> <span class="muted">Cek dulu nomor yang masih kosong lewat tombol "Nomor".</span></div><button class="btn" id="btnSubmit">Kumpulkan jawaban</button></div>`;
+    html += `<div class="submit-zone card stack"><div><b>Sudah selesai?</b> <span class="muted">Cek dulu nomor yang masih kosong lewat tombol "Nomor".</span></div><button class="btn" id="btnSubmit">${T.practice ? 'Selesai & lihat rekap' : 'Kumpulkan jawaban'}</button></div>`;
     $('#paper').innerHTML = html;
     $('#grid').innerHTML = Q.map(q => `<a href="#q${q.id}" data-g="${q.id}">${q.id}</a>`).join('');
   }
@@ -915,7 +1385,8 @@ if (typeof window !== 'undefined') window.QBANK2 = api;
     if (e.target.closest('#btnSubmit')) { confirmSubmit(); return; }
     const b = e.target.closest('.opt'); if (!b || !state || state.submittedAt) return;
     const id = +b.dataset.q, i = +b.dataset.i;
-    if (state.answers[id] === i) delete state.answers[id]; else state.answers[id] = i;
+    if (T.practice) { if (state.answers[id] !== undefined) return; state.answers[id] = i; }
+    else if (state.answers[id] === i) delete state.answers[id]; else state.answers[id] = i;
     persist(); paintAnswers();
   });
   $('#grid').addEventListener('click', e => { if (e.target.closest('a')) toggleGrid(false); });
@@ -925,6 +1396,20 @@ if (typeof window !== 'undefined') window.QBANK2 = api;
     document.querySelectorAll('#paper .opt').forEach(b => b.classList.toggle('sel', state.answers[+b.dataset.q] === +b.dataset.i));
     document.querySelectorAll('#grid a').forEach(a => a.classList.toggle('done', state.answers[+a.dataset.g] !== undefined));
     $('#prog').textContent = `${Object.keys(state.answers).length}/${Q.length} dijawab`;
+    if (T.practice) Q.forEach(q => { if (state.answers[q.id] !== undefined) revealFeedback(q); });
+  }
+  function revealFeedback(q){
+    const art = document.getElementById('q' + q.id);
+    if (!art || art.classList.contains('rv')) return;
+    const picked = state.answers[q.id], ok = picked === q.answer;
+    art.classList.add('rv');
+    art.querySelectorAll('.opt').forEach(b => {
+      const i = +b.dataset.i;
+      b.classList.remove('sel');
+      if (i === q.answer) b.classList.add('right'); else if (i === picked) b.classList.add('picked-wrong');
+    });
+    art.insertAdjacentHTML('afterbegin', `<span class="badge ${ok ? 'correct' : 'wrong'}">${ok ? 'Benar' : 'Salah'}</span>`);
+    art.insertAdjacentHTML('beforeend', `<div class="expl"><b>Kunci: ${LET[q.answer]}.</b> ${esc(q.explanation)}</div>`);
   }
   function toggleGrid(force){
     const g = $('#grid'); const showIt = force ?? g.classList.contains('hidden');
@@ -932,14 +1417,16 @@ if (typeof window !== 'undefined') window.QBANK2 = api;
     $('#btnGrid').textContent = showIt ? 'Nomor ▴' : 'Nomor ▾';
   }
   function tick(){
-    if (!state || state.submittedAt) return;
+    if (!state || state.submittedAt || T.practice) return;
     const ms = L.remainingMs(state.startedAt, Date.now(), DURATION);
     const t = $('#timer'); t.textContent = fmt(ms); t.classList.toggle('low', ms < 5 * 60000);
     if (ms <= 0) submit(true);
   }
   function startExam(){
     show('exam'); toggleGrid(false); buildExam(); paintAnswers();
-    clearInterval(timerId); tick(); timerId = setInterval(tick, 1000);
+    clearInterval(timerId);
+    if (T.practice) { const t = $('#timer'); t.textContent = 'Latihan'; t.classList.remove('low'); }
+    else { tick(); timerId = setInterval(tick, 1000); }
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('#exam').classList.contains('hidden')) tick(); });
 
@@ -953,7 +1440,9 @@ if (typeof window !== 'undefined') window.QBANK2 = api;
   }
   async function confirmSubmit(){
     const blank = Q.length - Object.keys(state.answers).length;
-    const msg = blank > 0
+    const msg = T.practice
+      ? (blank > 0 ? `<b>Masih ada ${blank} soal yang belum dikerjakan.</b><br><span class="muted">Yakin mau selesai dan melihat rekap sekarang?</span>` : `<b>Semua soal sudah dikerjakan.</b><br><span class="muted">Lihat rekap per materi?</span>`)
+      : blank > 0
       ? `<b>Masih ada ${blank} soal kosong.</b><br><span class="muted">Ingat, soal kosong bernilai 0 dan salah bernilai −1. Yakin mau dikumpulkan sekarang?</span>`
       : `<b>Semua soal sudah dijawab.</b><br><span class="muted">Setelah dikumpulkan, jawaban tidak bisa diubah.</span>`;
     if (await ask(msg, 'Kumpulkan')) submit(false);
@@ -987,16 +1476,16 @@ if (typeof window !== 'undefined') window.QBANK2 = api;
         <div class="chips">
           <span class="chip ok">Benar ${r.correct}</span><span class="chip bad">Salah ${r.wrong}</span><span class="chip blank">Kosong ${r.blank}</span>
         </div>
-        <p class="muted" style="margin:.8em 0 0;font-size:.9rem">${state.auto ? 'Waktu habis, jawaban dikumpulkan otomatis.' : `Selesai dalam ±${Math.min(used, T.minutes)} dari ${T.minutes} menit.`}</p>
+        <p class="muted" style="margin:.8em 0 0;font-size:.9rem">${T.practice ? 'Latihan tanpa batas waktu.' : state.auto ? 'Waktu habis, jawaban dikumpulkan otomatis.' : `Selesai dalam ±${Math.min(used, T.minutes)} dari ${T.minutes} menit.`}</p>
       </div>
 
-      <h2>Per topik (sesuai kisi-kisi lomba)</h2>
+      <h2>${T.topicHeading || (T.practice ? 'Per materi' : 'Per topik (sesuai kisi-kisi lomba)')}</h2>
       <div class="card">` +
       r.byTopic.map(t => `<div class="tbar"><div class="lbl"><span>${esc(t.topic)}</span><span class="muted">${t.correct}/${t.n} · ${t.pct}%</span></div>
         <div class="track"><div class="fill" style="width:${t.pct}%;background:${barColor(t.pct)}"></div></div></div>`).join('') +
       `</div>
 
-      <h2>Rincian per materi</h2>
+      <h2>${T.subHeading || (T.practice ? 'Rincian per sub-materi' : 'Rincian per materi')}</h2>
       <p class="muted" style="margin-top:0">Diurutkan dari yang paling lemah. Materi di bagian atas adalah prioritas latihan.${weak.length ? ` Ada <b>${weak.length}</b> materi di bawah 50%.` : ''}</p>
       <div class="card" style="padding:4px 12px"><table>
         <thead><tr><th>Materi</th><th style="text-align:right">Benar</th><th>Status</th></tr></thead><tbody>` +
@@ -1005,8 +1494,8 @@ if (typeof window !== 'undefined') window.QBANK2 = api;
 
       <div class="actions no-print">
         <button class="btn wa" id="btnWa">Kirim ringkasan ke WhatsApp</button>
-        <button class="btn secondary" id="btnPdf">Simpan sebagai PDF</button>
-        <p class="muted" style="font-size:.85rem;margin:0">PDF berisi ringkasan di atas dan pembahasan sesuai filter yang sedang dipilih di bawah. Kalau tombol PDF tidak bereaksi, buka link ini di Chrome (bukan dari dalam aplikasi WhatsApp).</p>
+        <button class="btn secondary" id="btnPdf">Unduh PDF</button>
+        <p class="muted" id="pdfNote" style="font-size:.85rem;margin:0">PDF berisi ringkasan di atas dan pembahasan sesuai filter yang sedang dipilih di bawah (Semua / Salah / Kosong / Benar).</p>
       </div>
 
       <h2 id="reviewTitle">Pembahasan & kunci jawaban</h2>
@@ -1030,12 +1519,7 @@ if (typeof window !== 'undefined') window.QBANK2 = api;
     $('#btnWa').addEventListener('click', () => {
       window.open('https://wa.me/?text=' + encodeURIComponent(L.waSummary(state.name, r, T.label)), '_blank');
     });
-    $('#btnPdf').addEventListener('click', () => {
-      const old = document.title;
-      document.title = `Hasil ${T.label.split(' · ')[0]} - ${state.name}`.replace(/[^\w\s.-]/g, '');
-      window.print();
-      setTimeout(() => { document.title = old; }, 1000);
-    });
+    $('#btnPdf').addEventListener('click', () => downloadPdf(r));
     $('#btnReset').addEventListener('click', async () => {
       if (await ask(`<b>Hapus hasil ${esc(T.label)}?</b><br><span class="muted">Skor dan jawaban tes ini akan hilang dari HP ini. Tes lain tidak terpengaruh. Simpan PDF atau kirim ke WhatsApp dulu kalau ingin disimpan.</span>`, 'Hapus')) {
         wipe(T.key); renderStart(); window.scrollTo(0, 0);
@@ -1043,7 +1527,42 @@ if (typeof window !== 'undefined') window.QBANK2 = api;
     });
   }
 
+  let jsPdfReady = null;
+  function loadJsPdf(){
+    if (window.jspdf) return Promise.resolve(window.jspdf.jsPDF);
+    if (!jsPdfReady) jsPdfReady = new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = 'jspdf.umd.min.js';
+      sc.onload = () => window.jspdf ? res(window.jspdf.jsPDF) : rej(new Error('jsPDF kosong'));
+      sc.onerror = () => { jsPdfReady = null; rej(new Error('gagal memuat jsPDF')); };
+      document.head.appendChild(sc);
+    });
+    return jsPdfReady;
+  }
+  async function downloadPdf(r){
+    const btn = $('#btnPdf'), note = $('#pdfNote');
+    btn.disabled = true; btn.textContent = 'Membuat PDF…';
+    try {
+      const jsPDF = await loadJsPdf();
+      const doc = window.QPDF.buildResultPdf(jsPDF, {
+        testLabel: T.label, name: state.name, result: r, questions: Q, answers: state.answers, passages: PASSAGES,
+        dateText: new Date(state.submittedAt).toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' }),
+        filter: curFilter, filterLabel: FILTER_LABEL[curFilter],
+        topicHeading: T.topicHeading || (T.practice ? 'Per materi' : 'Per topik'),
+        subHeading: (T.subHeading || (T.practice ? 'Rincian per sub-materi' : 'Rincian per materi')) + ' (terlemah di atas)',
+      });
+      doc.save(window.QPDF.fileName(T.label, state.name));
+      note.innerHTML = 'PDF sudah diunduh. Cek folder <b>Download</b> atau notifikasi di HP. Kalau tidak muncul, buka link ini lewat aplikasi <b>Chrome</b> (bukan dari dalam WhatsApp), lalu coba lagi.';
+    } catch (e) {
+      note.innerHTML = 'PDF gagal dibuat (' + esc(e.message) + '). Pastikan internet tersambung dan coba lagi, atau buka link ini lewat Chrome.';
+    } finally {
+      btn.disabled = false; btn.textContent = 'Unduh PDF';
+    }
+  }
+
+  let curFilter = 'all';
   function renderReview(filter){
+    curFilter = filter;
     const labels = { correct: 'Benar', wrong: 'Salah', blank: 'Kosong' };
     $('#reviewTitle').textContent = `Pembahasan & kunci jawaban — ${FILTER_LABEL[filter]}`;
     let html = '', lastPassage = null;
