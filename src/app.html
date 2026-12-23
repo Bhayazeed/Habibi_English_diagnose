@@ -176,6 +176,12 @@
 /*__QUESTIONS5__*/
 </script>
 <script>
+/*__QUESTIONS6__*/
+</script>
+<script>
+/*__QUESTIONS7__*/
+</script>
+<script>
 /*__LOGIC__*/
 </script>
 <script>
@@ -195,9 +201,15 @@
       key: 'tesDiagnostikBI.r1.v1', seed: window.QBANK4 && window.QBANK4.SEED, minutes: 30, topicHeading: 'Per jenis teks', subHeading: 'Rincian per jenis soal' },
     { id: 5, label: 'Tes 5 · TOEFL Structure', desc: 'Format TOEFL: Part A melengkapi kalimat (15 soal) dan Part B mencari kesalahan (25 soal). Separuh soal menyasar conditional, inversion, dan causative. Pembahasan menunjuk bab Longman.', bank: window.QBANK5,
       key: 'tesDiagnostikBI.s1.v1', seed: window.QBANK5 && window.QBANK5.SEED, minutes: 25, topicHeading: 'Per bagian', subHeading: 'Rincian per materi' },
+    { id: 7, label: 'Latihan · Modul Ringkas', desc: '38 soal dari Modul Ringkas (4 pola: conditional, inversion, causative, wish & subjunctive), urutannya sama dengan modul. Tanpa batas waktu; kunci dan penjelasan langsung muncul.', bank: window.QBANK7,
+      key: 'tesDiagnostikBI.m1.v1', seed: window.QBANK7 && window.QBANK7.SEED, minutes: 0, practice: true, topicHeading: 'Per pola', subHeading: 'Rincian per sub-pola' },
+    { id: 6, label: 'Lembar Jawaban · Latihan Longman', desc: 'Pendamping potongan PDF Longman (hlm. 235–245, 274–281): baca soal di PDF, jawab di sini, langsung dapat benar/salah dan penjelasan. 96 nomor, dikelompokkan per hari sesuai jadwal di modul.', bank: window.QBANK6,
+      key: 'tesDiagnostikBI.lj1.v1', seed: 1, minutes: 0, practice: true, sheet: true, topicHeading: 'Per hari', subHeading: 'Rincian per exercise' },
   ].filter(t => t.bank);
   const NAME_KEY = 'tesDiagnostikBI.name';
   const LET = ['A','B','C','D'];
+  const lt = (q, i) => (q.letters || LET)[i];
+  const isRow = q => !!(q.fixedOrder || q.row);
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -230,7 +242,8 @@
         (m, l, t) => `<span class="seg"><u>${t}</u><b>${l}</b></span>`);
       return `<div class="er-line">${html}</div><div class="tag">Pilih bagian yang SALAH.</div>`;
     }
-    return `<div class="prompt">${esc(q.prompt)}</div>`;
+    const hint = T && T.sheet ? `<div class="tag">Baca soalnya di potongan PDF Longman · ${esc(q.subtopic)}${q.letters ? ' · C = kalimat benar, I = kalimat salah' : ' · pilih huruf jawaban'}</div>` : '';
+    return `<div class="prompt">${esc(q.prompt)}</div>${hint}`;
   }
   function sectionTitle(topic){
     const qs = Q.filter(q => q.topic === topic);
@@ -292,17 +305,17 @@
   // ---------- EXAM ----------
   function buildExam(){
     let html = `<div class="eyebrow" style="margin-top:8px">${esc(T.label)}${state.attempt ? ` · Percobaan ke-${attemptNo(state)}` : ''}</div>` +
-      (T.practice ? `<p class="muted" style="margin:.4em 0 0">Pilih jawaban, lalu baca pembahasannya sebelum lanjut ke soal berikutnya. Jawaban terkunci setelah dipilih.</p>` : ''), lastTopic = null, lastPassage = null;
+      (T.practice ? `<p class="muted" style="margin:.4em 0 0">${T.sheet ? 'Buka potongan PDF Longman di sampingmu. Kerjakan soalnya di PDF, lalu masukkan jawabanmu di sini. ' : ''}Pilih jawaban, lalu baca pembahasannya sebelum lanjut ke soal berikutnya. Jawaban terkunci setelah dipilih.</p>` : ''), lastTopic = null, lastPassage = null;
     for (const q of Q) {
       if (q.topic !== lastTopic) { html += `<h2>${sectionTitle(q.topic)}</h2>`; lastTopic = q.topic; }
       if (q.passage && q.passage !== lastPassage) {
         html += `<div class="passage" id="p-${q.passage}"><div class="pt">${esc(passageRange(q.passage))}</div>${esc(PASSAGES[q.passage].text)}</div>`;
         lastPassage = q.passage;
       }
-      const row = q.fixedOrder;
+      const row = isRow(q);
       html += `<article class="q" id="q${q.id}"><div><span class="num">${q.id}.</span>${q.passage ? `<a class="totext" href="#p-${q.passage}">↑ Baca teks lagi</a>` : ''}</div>${renderPrompt(q)}
         <div class="${row ? 'opt-row' : 'opts'}">` +
-        q.options.map((o, i) => `<button type="button" class="opt" data-q="${q.id}" data-i="${i}"><span class="L">${LET[i]}</span>${row ? '' : `<span>${esc(o)}</span>`}</button>`).join('') +
+        q.options.map((o, i) => `<button type="button" class="opt" data-q="${q.id}" data-i="${i}"><span class="L">${lt(q, i)}</span>${row ? '' : `<span>${esc(o)}</span>`}</button>`).join('') +
         `</div></article>`;
     }
     html += `<div class="submit-zone card stack"><div><b>Sudah selesai?</b> <span class="muted">Cek dulu nomor yang masih kosong lewat tombol "Nomor".</span></div><button class="btn" id="btnSubmit">${T.practice ? 'Selesai & lihat rekap' : 'Kumpulkan jawaban'}</button></div>`;
@@ -337,7 +350,7 @@
       if (i === q.answer) b.classList.add('right'); else if (i === picked) b.classList.add('picked-wrong');
     });
     art.insertAdjacentHTML('afterbegin', `<span class="badge ${ok ? 'correct' : 'wrong'}">${ok ? 'Benar' : 'Salah'}</span>`);
-    art.insertAdjacentHTML('beforeend', `<div class="expl"><b>Kunci: ${LET[q.answer]}.</b> ${esc(q.explanation)}</div>`);
+    art.insertAdjacentHTML('beforeend', `<div class="expl"><b>Kunci: ${lt(q, q.answer)}${q.letters ? ` (${esc(q.options[q.answer])})` : ''}.</b> ${esc(q.explanation)}</div>`);
   }
   function toggleGrid(force){
     const g = $('#grid'); const showIt = force ?? g.classList.contains('hidden');
@@ -528,17 +541,17 @@
         ptx = `<details class="ptx"><summary>Lihat ${esc(PASSAGES[q.passage].title)}</summary><div class="passage">${esc(PASSAGES[q.passage].text)}</div></details>`;
       }
       if (q.passage) lastPassage = q.passage;
-      const row = q.fixedOrder;
+      const row = isRow(q);
       html += `<article class="q rv"><span class="badge ${st}">${labels[st]}</span>
         <div><span class="num">${q.id}.</span><span class="tag" style="display:inline">${esc(q.subtopic)}</span></div>
         ${renderPrompt(q)}${ptx}
         <div class="${row ? 'opt-row' : 'opts'}">` +
         q.options.map((o, i) => {
           const cls = i === q.answer ? 'right' : (i === picked ? 'picked-wrong' : '');
-          return `<div class="opt ${cls}"><span class="L">${LET[i]}</span>${row ? '' : `<span>${esc(o)}</span>`}</div>`;
+          return `<div class="opt ${cls}"><span class="L">${lt(q, i)}</span>${row ? '' : `<span>${esc(o)}</span>`}</div>`;
         }).join('') +
         `</div>
-        <div class="expl"><b>Kunci: ${LET[q.answer]}.</b> ${picked !== undefined && picked !== q.answer ? `Jawaban ${esc(state.name)}: ${LET[picked]}. ` : ''}${esc(q.explanation)}</div>
+        <div class="expl"><b>Kunci: ${lt(q, q.answer)}.</b> ${picked !== undefined && picked !== q.answer ? `Jawaban ${esc(state.name)}: ${lt(q, picked)}. ` : ''}${esc(q.explanation)}</div>
       </article>`;
     }
     $('#review').innerHTML = html || '<p class="muted">Tidak ada soal di kategori ini.</p>';

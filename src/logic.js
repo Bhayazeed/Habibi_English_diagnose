@@ -16,7 +16,7 @@
   function shuffleOptions(questions, seed) {
     const r = rng(seed);
     return questions.map(q => {
-      if (q.fixedOrder) return { ...q, options: q.options.slice() };
+      if (q.fixedOrder || q.keepOrder) return { ...q, options: q.options.slice() };
       const idx = [0, 1, 2, 3];
       for (let i = 3; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
       return { ...q, options: idx.map(k => q.options[k]), answer: idx.indexOf(q.answer) };

@@ -1204,6 +1204,280 @@ if (typeof window !== 'undefined') window.QBANK5 = api;
 
 </script>
 <script>
+// LEMBAR JAWABAN untuk latihan di potongan PDF Longman Complete Course (hlm. 235–245, 274–281).
+// Teks soal TIDAK disalin: Habibi membaca soal di PDF, web hanya memuat nomor, kunci, dan penjelasan buatan Claude.
+(function () {
+const D1 = 'Hari 1 · will & would (Skill 36)', D2 = 'Hari 2 · Tenses & keterangan waktu (Skill 33–36)',
+  D3 = 'Hari 3 · Inversi setelah kata negatif (Skill 17)', D4 = 'Hari 4 · Inversi conditional & kata tanya (Skill 18, 15)',
+  D5 = 'Hari 5 · Latihan campuran inversi (Skill 15–19)';
+
+const RAW = [];
+// ci: soal "benar (C) atau salah (I)". ok=true → kalimat benar.
+function ci(day, ex, page, list) {
+  for (const [no, ok, explanation] of list) RAW.push({ topic: day, subtopic: `Exercise ${ex} (hlm. ${page})`,
+    prompt: `Exercise ${ex} · No. ${no}`, options: ['Benar', 'Salah'], letters: ['C', 'I'], answer: ok ? 0 : 1, explanation, keepOrder: true });
+}
+// mc: soal TOEFL pilihan A–D.
+function mc(day, ex, page, list) {
+  for (const [no, key, explanation] of list) RAW.push({ topic: day, subtopic: `TOEFL Exercise ${ex} (hlm. ${page})`,
+    prompt: `TOEFL Exercise ${ex} · No. ${no}`, options: ['A', 'B', 'C', 'D'], answer: 'ABCD'.indexOf(key), explanation, keepOrder: true, row: true });
+}
+
+// ===== HARI 1 =====
+ci(D1, '36', '278–279', [
+  [3, false, 'Kalimat utamanya lampau (did not say), jadi pasangannya "would", bukan "will": when he would finish.'],
+  [4, false, '"doubts" adalah present, jadi pasangannya "will": he will have time.'],
+  [5, true, '"know" (present) berpasangan dengan "will", dan klausa "if" memakai present (can afford), tanpa will. Ini contoh benar untuk Pola 1.'],
+  [6, false, '"indicated ... would write" sudah lampau, jadi klausa "if" juga harus lampau: if he had the time. Sama dengan Pola 1: would berpasangan dengan if + V2.'],
+  [7, true, '"will study" di klausa utama, sedangkan setelah "before" memakai present (they go), tanpa will. Benar.'],
+  [8, false, '"told" dan "thought" lampau, jadi pasangannya "would get", bukan "will get".'],
+  [9, false, '"emphasizes" present, jadi pasangannya "will not change", bukan "would".'],
+  [10, true, '"will register" berpasangan dengan present "has" di klausa "who". Benar.'],
+]);
+
+// ===== HARI 2 =====
+ci(D2, '33', '274–275', [
+  [3, false, '"When he was a child" menunjukkan lampau, jadi "always went", bukan "goes".'],
+  [4, false, '"Last semester" menunjukkan lampau, jadi "read" (V2), bukan "reads". Kata kerja kedua (wrote) sudah benar.'],
+  [5, false, 'Kebiasaan sekarang (wakes up every morning), jadi alasannya juga present: because he goes to work early.'],
+  [6, false, '"studied" lampau, jadi "when he was in Washington", bukan "is".'],
+  [7, true, 'Sekarang (is telling) menceritakan kejadian lampau (did not have time). Maknanya logis, jadi benar.'],
+  [8, false, '"put" di sini lampau, jadi "when he went to the bank". Atau keduanya present: puts ... goes.'],
+  [9, false, '"keeps studying" present, jadi alasannya juga present: because he intends.'],
+  [10, true, 'Keadaannya sekarang (is) adalah hasil kerja kerasnya di masa lalu (worked, was). Logis, jadi benar.'],
+]);
+ci(D2, '34', '276', [
+  [3, false, 'Mendaftar terjadi SEBELUM semester mulai (lampau sebelum lampau), jadi "had registered".'],
+  [4, true, 'Membeli mobil dulu (had purchased), lalu menghubungi agen (contacted). Benar.'],
+  [5, false, '"had finished" tidak boleh berpasangan dengan present "finish". Harus "when you finished".'],
+  [6, true, 'Pengalaman yang berulang sampai sekarang: has enjoyed ... has gone. Benar.'],
+  [7, true, 'Menyiapkan paket dulu (had finished), lalu pergi ke kantor pos (drove). Benar.'],
+  [8, false, 'Pemenang diumumkan SETELAH suara dihitung, jadi cukup "it was determined", bukan past perfect.'],
+  [9, false, '"Last night" adalah lampau yang pasti, jadi "worked", bukan "have worked".'],
+  [10, true, 'Memasang sabuk dulu (had fastened), sebelum pesawat lepas landas (took off). Benar.'],
+]);
+ci(D2, '35', '277', [
+  [3, false, '"in 1620" adalah tahun lampau yang pasti, jadi simple past: arrived.'],
+  [4, true, '"Since ..." memakai present perfect (has been). Benar.'],
+  [5, true, '"two hours ago" memakai simple past (put). Benar.'],
+  [6, false, '"last week" memakai simple past: were counted, bukan "have been counted".'],
+  [7, false, '"lately" memakai present perfect: have written, bukan "are writing".'],
+  [8, false, '"in 1990" lampau, jadi "voted", bukan "votes".'],
+  [9, true, '"By the time" + lampau, jadi past perfect: had arrived. Benar.'],
+  [10, false, '"since" memakai present perfect: I have not done, bukan "had not done".'],
+]);
+ci(D2, '(Skills 33–36)', '279', [
+  [1, false, '"two days ago" lampau, jadi "received", bukan "receives".'],
+  [2, true, '"will be filled" di klausa utama dan "when the electorate votes" (present, tanpa will). Benar, sama dengan Pola 1.'],
+  [3, false, 'Kebiasaan sekarang (fills, show), jadi "it is necessary", bukan "was".'],
+  [4, false, '"rang" lampau, jadi "left" atau "had left", bukan "have left".'],
+  [5, false, 'Klausa if memakai present (is good), jadi pasangannya "will be launched", bukan "would". Ini Pola 1.'],
+  [6, false, '"by noon yesterday" butuh past perfect: had arrived, bukan "has arrived".'],
+  [7, true, 'Sekarang (is probable) menilai kejadian kemarin (were tested, were). Logis, jadi benar.'],
+  [8, true, 'Mendaftar dulu (had signed up), lalu kelas ditutup (was closed). Benar.'],
+  [9, false, '"was inadequate" lampau, jadi "would want", bukan "will want".'],
+  [10, true, '"since they left in 1970" memakai present perfect (have not returned). Benar.'],
+]);
+mc(D2, '(Skills 33–36)', '279–280', [
+  [1, 'C', 'Masa mudanya sudah lewat, jadi "spent", bukan "spends".'],
+  [2, 'A', 'Tanggal pasti di masa lalu (1845), jadi "became", bukan "has become".'],
+  [3, 'C', '"realized" lampau, jadi "would need", bukan "will".'],
+  [4, 'B', 'Kejadian awal abad ke-20, jadi "served", bukan "serves".'],
+  [5, 'A', 'Bentuk "since" memakai present perfect: has since been reconstructed.'],
+  [6, 'C', '"assume" present, jadi "will be used", bukan "would".'],
+  [7, 'C', '"became ... yesterday" lampau, jadi "lost", bukan "loses".'],
+  [8, 'D', 'Abad ke-19 sudah lampau, jadi "became popular", bukan "become".'],
+  [9, 'D', '"is launching" present, jadi "will potentially raise", bukan "would".'],
+  [10, 'D', '"calls for" present, jadi "is not always available", bukan "was".'],
+]);
+
+// ===== HARI 3 =====
+ci(D3, '17', '240', [
+  [3, true, '"nor" di tengah kalimat diikuti inversi: nor did he expect. Benar.'],
+  [4, false, '"Only once" di awal, jadi harus inversi: Only once ... have I gone.'],
+  [5, false, 'Kata negatif "at no time" harus di awal lalu dibalik: At no time did he go out of the house.'],
+  [6, false, '"Seldom" di awal, jadi harus inversi: Seldom has their secretary made such mistakes. Sama dengan kesalahan Habibi di Latihan (Rarely).'],
+  [7, true, 'No sooner + had + subjek + V3 + than. Benar.'],
+  [8, false, '"nor" harus diikuti inversi: nor did she leave early.'],
+  [9, true, 'Barely + had + subjek + V3 + when. Benar, polanya sama dengan Hardly.'],
+  [10, true, '"neither" diikuti inversi: neither did the paramedics. Benar.'],
+]);
+
+// ===== HARI 4 =====
+ci(D4, '18', '242', [
+  [3, false, 'Hanya had, should, dan were yang bisa menggantikan "if". "Has" tidak bisa, jadi harus "If he has enough vacation days".'],
+  [4, true, 'Had we been informed = If we had been informed. Benar.'],
+  [5, false, 'Ini bukan conditional, tapi pertanyaan di dalam kalimat. Susunannya normal: if you could help me.'],
+  [6, false, '"not" diletakkan setelah subjek: had he not remembered.'],
+  [7, true, 'Klausa if memakai present (come), lalu pertanyaan dengan will. Benar, sesuai Pola 1.'],
+  [8, true, 'were he = if he were. Benar.'],
+  [9, true, 'Should you visit = If you should visit. Benar.'],
+  [10, true, 'were she asked = if she were asked. Benar.'],
+]);
+ci(D4, '15', '236', [
+  [3, false, 'Ini kalimat tanya langsung, jadi harus dibalik: How can new students get ...?'],
+  [4, true, 'Kalimat tanya langsung dengan inversi (is it). Benar.'],
+  [5, false, '"how far" di tengah kalimat berfungsi sebagai penghubung, jadi TIDAK dibalik: how far the plane can go.'],
+  [6, true, 'Kalimat tanya langsung dengan "does he prefer". Benar.'],
+  [7, true, '"Not even the bank president" adalah subjek, bukan kata negatif pembuka. Tidak ada inversi, jadi benar.'],
+  [8, false, 'Kalimat tanya langsung, jadi harus dibalik: How long has it been ...?'],
+  [9, true, '"what" sebagai penghubung, jadi tidak dibalik (what the witness said). Benar.'],
+  [10, true, '"why" di dalam pertanyaan "Do you know ...", jadi susunannya normal: why he wants. Benar.'],
+]);
+
+// ===== HARI 5 =====
+ci(D5, '(Skills 15–19)', '244', [
+  [1, false, '"why" sebagai penghubung, jadi tidak dibalik: why the land developers have changed their plans.'],
+  [2, false, '"Never" di awal, jadi harus inversi: Never in the world did I believe.'],
+  [3, true, 'had the sun been = if the sun had been. Benar.'],
+  [4, true, 'Only once + did + subjek + V1. Benar.'],
+  [5, false, 'Keterangan tempat di depan yang dibutuhkan kalimat, jadi dibalik: to the left are the offices.'],
+  [6, true, 'Kalimat tanya biasa, lalu "what he put" sebagai penghubung tanpa inversi. Benar.'],
+  [7, false, '"Hardly ever" di awal, jadi harus inversi: Hardly ever does it snow. Sama dengan kesalahan Habibi di Latihan.'],
+  [8, true, 'Inversi setelah perbandingan (than had any other player) boleh dan terdengar formal. Benar.'],
+  [9, true, 'Keterangan tempat hanya info tambahan (ada koma), jadi tidak dibalik. Benar.'],
+  [10, false, '"Should" menggantikan "if" dan harus diletakkan di depan subjek: Should he ever call again.'],
+]);
+mc(D5, '(Skills 15–19)', '244–245', [
+  [1, 'D', '"Rarely" di awal, jadi kata kerja dulu baru subjek: are observatories.'],
+  [2, 'A', '"why" sebagai penghubung, jadi susunannya normal: diets differ.'],
+  [3, 'A', '"Were" menggantikan "if": Were the Corps not spending = If the Corps were not spending.'],
+  [4, 'C', '"Nowhere" di awal (kata negatif), jadi dibalik: are retail trade figures.'],
+  [5, 'D', 'Inversi setelah perbandingan: as large as is the second smallest country.'],
+  [6, 'B', '"when" sebagai penghubung butuh subjek + kata kerja normal: when it combines.'],
+  [7, 'C', '"nor" diikuti inversi: nor will trade unionism be treated.'],
+  [8, 'A', '"Should" menggantikan "if": Should milk test positive = If milk should test positive.'],
+  [9, 'C', 'Keterangan tempat di depan, jadi dibalik: each eyelid ARE the two lacrimal glands (subjeknya "glands", jamak).'],
+  [10, 'B', '"Only for a short period" di awal, jadi inversi: do cheetahs run.'],
+]);
+
+const QUESTIONS = RAW.map((q, i) => ({ id: i + 1, ...q }));
+const TOPICS = { D1, D2, D3, D4, D5 };
+const api = { TOPICS, PASSAGES: {}, QUESTIONS, SEED: 1 };
+if (typeof module !== 'undefined') module.exports = api;
+if (typeof window !== 'undefined') window.QBANK6 = api;
+})();
+
+</script>
+<script>
+// LATIHAN MODUL RINGKAS: versi web dari 38 soal di "Modul ringkas: 4 pola struktur untuk Habibi".
+// Soal isian di modul dijadikan pilihan ganda supaya bisa dinilai otomatis. Nomor dan urutan sama dengan modul.
+(function () {
+const P1 = 'Pola 1 · Conditional (tanpa will setelah if)', P2 = 'Pola 2 · Inversion', P3 = 'Pola 3 · Causative', P4 = 'Pola 4 · Wish & subjunctive';
+const q = (topic, subtopic, prompt, options, explanation) => ({ topic, subtopic, prompt, options, answer: 0, explanation });
+
+const IFP = 'if / when / as soon as + present', T23 = 'Tipe 2, 3 & campuran', UNL = 'unless';
+const NRS = 'Never / Rarely / Seldom', HNS = 'Hardly / No sooner', NUO = 'Not until / Only', NOIF = 'Tanpa if (Had / Should)';
+const HML = 'have / make / let + orang + V1', HGB = 'have / get + benda + V3', GWM = 'get + orang + to V1 · was made + to V1';
+const WSH = 'Wish', SBJ = 'Subjunctive';
+
+const RAW = [
+  // ===== POLA 1 =====
+  q(P1, IFP, 'Latihan 1 · No. 1\nIf it ___ tomorrow, the ceremony will be held indoors.', ['rains', 'will rain', 'rained', 'would rain'],
+    'Klausa "if" tentang besok tetap memakai present: If it rains. "will" hanya di klausa utama (will be held).'),
+  q(P1, IFP, 'Latihan 1 · No. 2\nI will call you as soon as I ___ at the station.', ['arrive', 'will arrive', 'arrived', 'am going to arrive'],
+    'Setelah "as soon as" berlaku aturan yang sama dengan "if": present, tanpa will.'),
+  q(P1, T23, 'Latihan 1 · No. 3\nIf I ___ taller, I would join the basketball team.', ['were', 'am', 'will be', 'had been'],
+    'Ada "would join", jadi tipe 2 (tidak nyata sekarang): If I were.'),
+  q(P1, T23, 'Latihan 1 · No. 4\nIf we had left earlier, we ___ the train.', ['would not have missed', 'would not miss', 'will not miss', 'had not missed'],
+    'Ada "had left", jadi tipe 3 (masa lampau yang tidak terjadi): would have + V3.'),
+  q(P1, UNL, 'Latihan 1 · No. 5\nUnless you ___, you will be late.', ['hurry', "don't hurry", 'will hurry', 'hurried'],
+    '"Unless" sudah berarti "if not". Jadi cukup "unless you hurry"; "don\'t" membuatnya negatif ganda.'),
+  q(P1, T23, 'Latihan 1 · No. 6\nShe would be happier now if she ___ the offer last year.', ['had accepted', 'accepted', 'accepts', 'would accept'],
+    'Campuran: penyebabnya di masa lampau (last year) → had + V3; akibatnya sekarang (now) → would be.'),
+  q(P1, IFP, 'Latihan 1 · No. 7\nWhen the bell ___, the students will go home.', ['rings', 'will ring', 'rang', 'would ring'],
+    'Setelah "when" yang membicarakan masa depan: present, tanpa will.'),
+  q(P1, T23, 'Latihan 1 · No. 8\nIf he ___ the answer, he would tell us.', ['knew', 'knows', 'will know', 'has known'],
+    'Ada "would tell", jadi tipe 2: If he knew (V2).'),
+  q(P1, IFP, 'Latihan 1 · No. 9\nPerbaiki kalimat ini: "If you will finish your homework early, you can watch TV."',
+    ['If you finish your homework early, you can watch TV.', 'If you finished your homework early, you can watch TV.', 'If you would finish your homework early, you can watch TV.', 'If you will finished your homework early, you can watch TV.'],
+    'Buang "will" dari klausa if: If you finish.'),
+  q(P1, UNL, 'Latihan 1 · No. 10\nPerbaiki kalimat ini: "Unless you don\'t bring your ID card, you will not be allowed to enter."',
+    ['Unless you bring your ID card, you will not be allowed to enter.', "Unless you won't bring your ID card, you will not be allowed to enter.", "Unless you didn't bring your ID card, you will not be allowed to enter.", 'Unless you not bring your ID card, you will not be allowed to enter.'],
+    'Buang "don\'t": unless you bring = if you don\'t bring.'),
+
+  // ===== POLA 2 =====
+  q(P2, NRS, 'Latihan 2 · No. 1\nTulis ulang dengan "Never": We have never seen such a big crowd.',
+    ['Never have we seen such a big crowd.', 'Never we have seen such a big crowd.', 'Never did we have seen such a big crowd.', 'Never we saw such a big crowd.'],
+    'Kata bantunya sudah ada (have), jadi tinggal dipindah ke depan subjek: Never have we seen.'),
+  q(P2, NRS, 'Latihan 2 · No. 2\nTulis ulang dengan "Rarely": He rarely makes mistakes.',
+    ['Rarely does he make mistakes.', 'Rarely he makes mistakes.', 'Rarely makes he mistakes.', 'Rarely does he makes mistakes.'],
+    'Tidak ada kata bantu, jadi pakai "does". Setelah "does", kata kerjanya kembali ke bentuk dasar: make, bukan makes.'),
+  q(P2, HNS, 'Latihan 2 · No. 3\nTulis ulang dengan "Hardly": I had hardly closed the door when the phone rang.',
+    ['Hardly had I closed the door when the phone rang.', 'Hardly I had closed the door when the phone rang.', 'Hardly did I close the door when the phone rang.', 'Hardly had I closed the door than the phone rang.'],
+    'Hardly + had + subjek + V3 + WHEN. Pasangan "than" hanya untuk "No sooner".'),
+  q(P2, NUO, 'Latihan 2 · No. 4\nTulis ulang dengan "Not until": She didn\'t realise her mistake until she checked the answers.',
+    ['Not until she checked the answers did she realise her mistake.', 'Not until she checked the answers she realised her mistake.', 'Not until she checked the answers did she realised her mistake.', 'Not until she checked the answers she did realise her mistake.'],
+    'Inversi terjadi di klausa UTAMA: did she realise (bentuk dasar setelah did).'),
+  q(P2, NOIF, 'Latihan 2 · No. 5\nTulis ulang dengan "Should": If you should need more paper, ask the teacher.',
+    ['Should you need more paper, ask the teacher.', 'Should you needed more paper, ask the teacher.', 'If should you need more paper, ask the teacher.', 'You should need more paper, ask the teacher.'],
+    '"Should" menggantikan "if" dan pindah ke depan subjek. "if" dibuang.'),
+  q(P2, NOIF, 'Latihan 2 · No. 6\nTulis ulang dengan "Had": If they had studied harder, they would have passed.',
+    ['Had they studied harder, they would have passed.', 'Had they study harder, they would have passed.', 'If had they studied harder, they would have passed.', 'They had studied harder, they would have passed.'],
+    '"Had" pindah ke depan subjek, "if" dibuang, kata kerja tetap V3 (studied).'),
+  q(P2, NRS, 'Latihan 2 · No. 7\nSeldom ___ television on school nights.', ['do we watch', 'we watch', 'we do watch', 'watch we'],
+    'Seldom di awal → do + subjek + V1.'),
+  q(P2, HNS, 'Latihan 2 · No. 8\nNo sooner ___ the house than it started to rain.', ['had we left', 'we had left', 'did we leave', 'we left'],
+    'No sooner + had + subjek + V3 + than.'),
+  q(P2, NUO, 'Latihan 2 · No. 9\nOnly when the lights came on ___ the mess in the room.', ['did we see', 'we saw', 'we did see', 'saw we'],
+    'Only when ... di awal → inversi di klausa utama: did we see.'),
+  q(P2, NOIF, 'Latihan 2 · No. 10\n___ I known about the test, I would have studied.', ['Had', 'If', 'Should', 'Were'],
+    'Ada "known" (V3) dan "would have studied", jadi tipe 3 tanpa if: Had I known.'),
+
+  // ===== POLA 3 =====
+  q(P3, HML, "Latihan 3 · No. 1\nI'll have the waiter ___ the bill.", ['bring', 'brought', 'to bring', 'bringing'],
+    'Pelayan yang mengerjakan (orang) → have + orang + V1: have the waiter bring.'),
+  q(P3, HGB, 'Latihan 3 · No. 2\nShe had her eyes ___ last week.', ['tested', 'test', 'to test', 'testing'],
+    'Matanya yang diperiksa (benda) → have + benda + V3: had her eyes tested.'),
+  q(P3, GWM, 'Latihan 3 · No. 3\nDad got the neighbour ___ after our cat.', ['to look', 'look', 'looked', 'looking'],
+    '"get" + orang memakai TO: got the neighbour to look after.'),
+  q(P3, HGB, 'Latihan 3 · No. 4\nWe need to get the car ___ before the trip.', ['washed', 'wash', 'to wash', 'washing'],
+    'Mobilnya dicuci (benda) → get + benda + V3: get the car washed.'),
+  q(P3, HML, 'Latihan 3 · No. 5\nThe coach made the team ___ for three hours.', ['practise', 'to practise', 'practised', 'practising'],
+    'make + orang + V1 (memaksa): made the team practise.'),
+  q(P3, HML, "Latihan 3 · No. 6\nMy mother won't let me ___ up late.", ['stay', 'to stay', 'stayed', 'staying'],
+    'let + orang + V1 (mengizinkan): let me stay.'),
+  q(P3, GWM, 'Latihan 3 · No. 7\nThe students were made ___ their uniforms.', ['to wear', 'wear', 'wore', 'wearing'],
+    'Bentuk PASIF dari make memakai to: were made to wear.'),
+  q(P3, HGB, 'Latihan 3 · No. 8\nHave you had your hair ___?', ['cut', 'cutting', 'to cut', 'cuts'],
+    'Rambutnya dipotong (benda) → V3. V3 dari "cut" adalah "cut".'),
+  q(P3, HML, 'Latihan 3 · No. 9\nPerbaiki kalimat ini: "The teacher had us to read the story aloud."',
+    ['The teacher had us read the story aloud.', 'The teacher had us reading the story aloud.', 'The teacher had us reads the story aloud.', 'The teacher had us to reading the story aloud.'],
+    'have + orang + V1 tanpa "to": had us read.'),
+  q(P3, HGB, 'Latihan 3 · No. 10\nPerbaiki kalimat ini: "I got my bike fix at the shop near school."',
+    ['I got my bike fixed at the shop near school.', 'I got my bike to fix at the shop near school.', 'I got my bike fixing at the shop near school.', 'I got my bike fixes at the shop near school.'],
+    'Sepedanya diperbaiki (benda) → V3: got my bike fixed.'),
+
+  // ===== POLA 4 =====
+  q(P4, WSH, 'Latihan 4 · No. 1\nI wish I ___ a bigger room.', ['had', 'have', 'will have', 'would had'],
+    'Wish untuk keadaan sekarang → mundur satu waktu: V2 (had).'),
+  q(P4, WSH, 'Latihan 4 · No. 2\nHe wishes he ___ so much last night.', ["hadn't eaten", "didn't eat", "doesn't eat", "wouldn't eat"],
+    'Penyesalan masa lampau (last night) → had + V3: hadn\'t eaten.'),
+  q(P4, WSH, 'Latihan 4 · No. 3\nI wish it ___ the weekend now.', ['were', 'is', 'will be', 'had been'],
+    'Keadaan sekarang dengan "be" → were, untuk semua subjek.'),
+  q(P4, SBJ, 'Latihan 4 · No. 4\nThe teacher suggested that we ___ a dictionary.', ['bring', 'brought', 'brings', 'bringing'],
+    'suggest + that → bentuk dasar: we bring. Walaupun "suggested" lampau, kata kerjanya tetap bentuk dasar.'),
+  q(P4, SBJ, 'Latihan 4 · No. 5\nIt is important that she ___ on time.', ['arrive', 'arrives', 'arrived', 'will arrive'],
+    'It is important that → bentuk dasar tanpa -s: she arrive.'),
+  q(P4, SBJ, 'Latihan 4 · No. 6\nThe principal insisted that every student ___ present.', ['be', 'is', 'was', 'being'],
+    'insist + that → bentuk dasar. Bentuk dasar dari is/was adalah "be".'),
+  q(P4, WSH, 'Latihan 4 · No. 7\nPerbaiki kalimat ini: "I wish I can speak Japanese."',
+    ['I wish I could speak Japanese.', 'I wish I can spoke Japanese.', 'I wish I will speak Japanese.', 'I wish I am speaking Japanese.'],
+    'Wish mundur satu waktu: can → could.'),
+  q(P4, SBJ, 'Latihan 4 · No. 8\nPerbaiki kalimat ini: "The doctor recommended that she takes a rest."',
+    ['The doctor recommended that she take a rest.', 'The doctor recommended that she took a rest.', 'The doctor recommended that she taking a rest.', 'The doctor recommended that she to take a rest.'],
+    'recommend + that → bentuk dasar tanpa -s: she take.'),
+];
+
+const SEED = 20270710;
+const QUESTIONS = RAW.map((x, i) => ({ id: i + 1, ...x }));
+const api = { TOPICS: { P1, P2, P3, P4 }, PASSAGES: {}, QUESTIONS, SEED };
+if (typeof module !== 'undefined') module.exports = api;
+if (typeof window !== 'undefined') window.QBANK7 = api;
+})();
+
+</script>
+<script>
 // Logika murni: acak opsi, penilaian, ringkasan.
 (function (root) {
   const POINTS = { correct: 4, wrong: -1, blank: 0 };
@@ -1222,7 +1496,7 @@ if (typeof window !== 'undefined') window.QBANK5 = api;
   function shuffleOptions(questions, seed) {
     const r = rng(seed);
     return questions.map(q => {
-      if (q.fixedOrder) return { ...q, options: q.options.slice() };
+      if (q.fixedOrder || q.keepOrder) return { ...q, options: q.options.slice() };
       const idx = [0, 1, 2, 3];
       for (let i = 3; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
       return { ...q, options: idx.map(k => q.options[k]), answer: idx.indexOf(q.answer) };
@@ -1362,7 +1636,8 @@ if (typeof window !== 'undefined') window.QBANK5 = api;
       if (d.filter !== 'all' && st !== d.filter) continue;
       count++;
       const prompt = q.fixedOrder ? errorPrompt(q.prompt) + '\n(Pilih bagian yang salah.)' : q.prompt;
-      const optLines = q.fixedOrder ? [] : q.options.map((o, i) => lines(`${LET[i]}. ${o}`, 9.5, W - 34));
+      const L4 = q.letters || LET, rowQ = q.fixedOrder || q.row;
+      const optLines = rowQ ? [] : q.options.map((o, i) => lines(`${L4[i]}. ${o}`, 9.5, W - 34));
       const head = lines(prompt, 10, W - 6), expl = lines(q.explanation, 9, W - 6);
       const est = 6 + head.length * 4.8 + optLines.reduce((a, l) => a + l.length * 4.6, 0) + 6 + expl.length * 4.4 + 6;
       ensure(Math.min(est, BOTTOM - M));
@@ -1374,13 +1649,13 @@ if (typeof window !== 'undefined') window.QBANK5 = api;
       y += lh(10) + 2;
       write(prompt, { size: 10, indent: 3, after: 1 });
       q.options.forEach((o, i) => {
-        if (q.fixedOrder) return;
+        if (rowQ) return;
         const isKey = i === q.answer, isPick = i === picked;
         const tag = isKey ? '  <- kunci' : isPick ? '  <- jawaban (salah)' : '';
         const col = isKey ? COLORS.ok : isPick ? COLORS.bad : COLORS.ink;
-        write(`${LET[i]}. ${o}${tag}`, { size: 9.5, indent: 6, color: col, bold: isKey || isPick, after: 0.3 });
+        write(`${L4[i]}. ${o}${tag}`, { size: 9.5, indent: 6, color: col, bold: isKey || isPick, after: 0.3 });
       });
-      const ans = `Kunci: ${LET[q.answer]}` + (st === 'wrong' ? `   ·   Jawaban ${d.name}: ${LET[picked]}` : st === 'blank' ? '   ·   Tidak dijawab' : '');
+      const ans = `Kunci: ${L4[q.answer]}` + (st === 'wrong' ? `   ·   Jawaban ${d.name}: ${L4[picked]}` : st === 'blank' ? '   ·   Tidak dijawab' : '');
       y += 1;
       write(ans, { size: 9.5, bold: true, color: COLORS.accent, indent: 3, after: 0.5 });
       write(q.explanation, { size: 9, color: COLORS.muted, indent: 3, after: 2 });
@@ -1417,9 +1692,15 @@ if (typeof window !== 'undefined') window.QBANK5 = api;
       key: 'tesDiagnostikBI.r1.v1', seed: window.QBANK4 && window.QBANK4.SEED, minutes: 30, topicHeading: 'Per jenis teks', subHeading: 'Rincian per jenis soal' },
     { id: 5, label: 'Tes 5 · TOEFL Structure', desc: 'Format TOEFL: Part A melengkapi kalimat (15 soal) dan Part B mencari kesalahan (25 soal). Separuh soal menyasar conditional, inversion, dan causative. Pembahasan menunjuk bab Longman.', bank: window.QBANK5,
       key: 'tesDiagnostikBI.s1.v1', seed: window.QBANK5 && window.QBANK5.SEED, minutes: 25, topicHeading: 'Per bagian', subHeading: 'Rincian per materi' },
+    { id: 7, label: 'Latihan · Modul Ringkas', desc: '38 soal dari Modul Ringkas (4 pola: conditional, inversion, causative, wish & subjunctive), urutannya sama dengan modul. Tanpa batas waktu; kunci dan penjelasan langsung muncul.', bank: window.QBANK7,
+      key: 'tesDiagnostikBI.m1.v1', seed: window.QBANK7 && window.QBANK7.SEED, minutes: 0, practice: true, topicHeading: 'Per pola', subHeading: 'Rincian per sub-pola' },
+    { id: 6, label: 'Lembar Jawaban · Latihan Longman', desc: 'Pendamping potongan PDF Longman (hlm. 235–245, 274–281): baca soal di PDF, jawab di sini, langsung dapat benar/salah dan penjelasan. 96 nomor, dikelompokkan per hari sesuai jadwal di modul.', bank: window.QBANK6,
+      key: 'tesDiagnostikBI.lj1.v1', seed: 1, minutes: 0, practice: true, sheet: true, topicHeading: 'Per hari', subHeading: 'Rincian per exercise' },
   ].filter(t => t.bank);
   const NAME_KEY = 'tesDiagnostikBI.name';
   const LET = ['A','B','C','D'];
+  const lt = (q, i) => (q.letters || LET)[i];
+  const isRow = q => !!(q.fixedOrder || q.row);
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -1452,7 +1733,8 @@ if (typeof window !== 'undefined') window.QBANK5 = api;
         (m, l, t) => `<span class="seg"><u>${t}</u><b>${l}</b></span>`);
       return `<div class="er-line">${html}</div><div class="tag">Pilih bagian yang SALAH.</div>`;
     }
-    return `<div class="prompt">${esc(q.prompt)}</div>`;
+    const hint = T && T.sheet ? `<div class="tag">Baca soalnya di potongan PDF Longman · ${esc(q.subtopic)}${q.letters ? ' · C = kalimat benar, I = kalimat salah' : ' · pilih huruf jawaban'}</div>` : '';
+    return `<div class="prompt">${esc(q.prompt)}</div>${hint}`;
   }
   function sectionTitle(topic){
     const qs = Q.filter(q => q.topic === topic);
@@ -1514,17 +1796,17 @@ if (typeof window !== 'undefined') window.QBANK5 = api;
   // ---------- EXAM ----------
   function buildExam(){
     let html = `<div class="eyebrow" style="margin-top:8px">${esc(T.label)}${state.attempt ? ` · Percobaan ke-${attemptNo(state)}` : ''}</div>` +
-      (T.practice ? `<p class="muted" style="margin:.4em 0 0">Pilih jawaban, lalu baca pembahasannya sebelum lanjut ke soal berikutnya. Jawaban terkunci setelah dipilih.</p>` : ''), lastTopic = null, lastPassage = null;
+      (T.practice ? `<p class="muted" style="margin:.4em 0 0">${T.sheet ? 'Buka potongan PDF Longman di sampingmu. Kerjakan soalnya di PDF, lalu masukkan jawabanmu di sini. ' : ''}Pilih jawaban, lalu baca pembahasannya sebelum lanjut ke soal berikutnya. Jawaban terkunci setelah dipilih.</p>` : ''), lastTopic = null, lastPassage = null;
     for (const q of Q) {
       if (q.topic !== lastTopic) { html += `<h2>${sectionTitle(q.topic)}</h2>`; lastTopic = q.topic; }
       if (q.passage && q.passage !== lastPassage) {
         html += `<div class="passage" id="p-${q.passage}"><div class="pt">${esc(passageRange(q.passage))}</div>${esc(PASSAGES[q.passage].text)}</div>`;
         lastPassage = q.passage;
       }
-      const row = q.fixedOrder;
+      const row = isRow(q);
       html += `<article class="q" id="q${q.id}"><div><span class="num">${q.id}.</span>${q.passage ? `<a class="totext" href="#p-${q.passage}">↑ Baca teks lagi</a>` : ''}</div>${renderPrompt(q)}
         <div class="${row ? 'opt-row' : 'opts'}">` +
-        q.options.map((o, i) => `<button type="button" class="opt" data-q="${q.id}" data-i="${i}"><span class="L">${LET[i]}</span>${row ? '' : `<span>${esc(o)}</span>`}</button>`).join('') +
+        q.options.map((o, i) => `<button type="button" class="opt" data-q="${q.id}" data-i="${i}"><span class="L">${lt(q, i)}</span>${row ? '' : `<span>${esc(o)}</span>`}</button>`).join('') +
         `</div></article>`;
     }
     html += `<div class="submit-zone card stack"><div><b>Sudah selesai?</b> <span class="muted">Cek dulu nomor yang masih kosong lewat tombol "Nomor".</span></div><button class="btn" id="btnSubmit">${T.practice ? 'Selesai & lihat rekap' : 'Kumpulkan jawaban'}</button></div>`;
@@ -1559,7 +1841,7 @@ if (typeof window !== 'undefined') window.QBANK5 = api;
       if (i === q.answer) b.classList.add('right'); else if (i === picked) b.classList.add('picked-wrong');
     });
     art.insertAdjacentHTML('afterbegin', `<span class="badge ${ok ? 'correct' : 'wrong'}">${ok ? 'Benar' : 'Salah'}</span>`);
-    art.insertAdjacentHTML('beforeend', `<div class="expl"><b>Kunci: ${LET[q.answer]}.</b> ${esc(q.explanation)}</div>`);
+    art.insertAdjacentHTML('beforeend', `<div class="expl"><b>Kunci: ${lt(q, q.answer)}${q.letters ? ` (${esc(q.options[q.answer])})` : ''}.</b> ${esc(q.explanation)}</div>`);
   }
   function toggleGrid(force){
     const g = $('#grid'); const showIt = force ?? g.classList.contains('hidden');
@@ -1750,17 +2032,17 @@ if (typeof window !== 'undefined') window.QBANK5 = api;
         ptx = `<details class="ptx"><summary>Lihat ${esc(PASSAGES[q.passage].title)}</summary><div class="passage">${esc(PASSAGES[q.passage].text)}</div></details>`;
       }
       if (q.passage) lastPassage = q.passage;
-      const row = q.fixedOrder;
+      const row = isRow(q);
       html += `<article class="q rv"><span class="badge ${st}">${labels[st]}</span>
         <div><span class="num">${q.id}.</span><span class="tag" style="display:inline">${esc(q.subtopic)}</span></div>
         ${renderPrompt(q)}${ptx}
         <div class="${row ? 'opt-row' : 'opts'}">` +
         q.options.map((o, i) => {
           const cls = i === q.answer ? 'right' : (i === picked ? 'picked-wrong' : '');
-          return `<div class="opt ${cls}"><span class="L">${LET[i]}</span>${row ? '' : `<span>${esc(o)}</span>`}</div>`;
+          return `<div class="opt ${cls}"><span class="L">${lt(q, i)}</span>${row ? '' : `<span>${esc(o)}</span>`}</div>`;
         }).join('') +
         `</div>
-        <div class="expl"><b>Kunci: ${LET[q.answer]}.</b> ${picked !== undefined && picked !== q.answer ? `Jawaban ${esc(state.name)}: ${LET[picked]}. ` : ''}${esc(q.explanation)}</div>
+        <div class="expl"><b>Kunci: ${lt(q, q.answer)}.</b> ${picked !== undefined && picked !== q.answer ? `Jawaban ${esc(state.name)}: ${lt(q, picked)}. ` : ''}${esc(q.explanation)}</div>
       </article>`;
     }
     $('#review').innerHTML = html || '<p class="muted">Tidak ada soal di kategori ini.</p>';

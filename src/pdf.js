@@ -70,7 +70,8 @@
       if (d.filter !== 'all' && st !== d.filter) continue;
       count++;
       const prompt = q.fixedOrder ? errorPrompt(q.prompt) + '\n(Pilih bagian yang salah.)' : q.prompt;
-      const optLines = q.fixedOrder ? [] : q.options.map((o, i) => lines(`${LET[i]}. ${o}`, 9.5, W - 34));
+      const L4 = q.letters || LET, rowQ = q.fixedOrder || q.row;
+      const optLines = rowQ ? [] : q.options.map((o, i) => lines(`${L4[i]}. ${o}`, 9.5, W - 34));
       const head = lines(prompt, 10, W - 6), expl = lines(q.explanation, 9, W - 6);
       const est = 6 + head.length * 4.8 + optLines.reduce((a, l) => a + l.length * 4.6, 0) + 6 + expl.length * 4.4 + 6;
       ensure(Math.min(est, BOTTOM - M));
@@ -82,13 +83,13 @@
       y += lh(10) + 2;
       write(prompt, { size: 10, indent: 3, after: 1 });
       q.options.forEach((o, i) => {
-        if (q.fixedOrder) return;
+        if (rowQ) return;
         const isKey = i === q.answer, isPick = i === picked;
         const tag = isKey ? '  <- kunci' : isPick ? '  <- jawaban (salah)' : '';
         const col = isKey ? COLORS.ok : isPick ? COLORS.bad : COLORS.ink;
-        write(`${LET[i]}. ${o}${tag}`, { size: 9.5, indent: 6, color: col, bold: isKey || isPick, after: 0.3 });
+        write(`${L4[i]}. ${o}${tag}`, { size: 9.5, indent: 6, color: col, bold: isKey || isPick, after: 0.3 });
       });
-      const ans = `Kunci: ${LET[q.answer]}` + (st === 'wrong' ? `   ·   Jawaban ${d.name}: ${LET[picked]}` : st === 'blank' ? '   ·   Tidak dijawab' : '');
+      const ans = `Kunci: ${L4[q.answer]}` + (st === 'wrong' ? `   ·   Jawaban ${d.name}: ${L4[picked]}` : st === 'blank' ? '   ·   Tidak dijawab' : '');
       y += 1;
       write(ans, { size: 9.5, bold: true, color: COLORS.accent, indent: 3, after: 0.5 });
       write(q.explanation, { size: 9, color: COLORS.muted, indent: 3, after: 2 });
